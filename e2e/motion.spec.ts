@@ -90,8 +90,11 @@ test("o que já está na tela quando o GSAP chega não é escondido", async ({ p
   await page.goto("/", { waitUntil: "networkidle" });
   const first = page.locator("[data-chapter]").first();
   await first.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: "instant" }));
-  await page.evaluate(() => dispatchEvent(new Event("go")));
-  await ready(page);
+  // Reenvia: com a máquina carregada, a hidratação pode ainda não ter registrado o ouvinte.
+  await expect(async () => {
+    await page.evaluate(() => dispatchEvent(new Event("go")));
+    await expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   await expect(first.locator("[data-chapter-body]")).toHaveCSS("opacity", "1");
   await expect(first.locator("[data-chapter-panel]")).toHaveCSS("clip-path", "none");
 });
