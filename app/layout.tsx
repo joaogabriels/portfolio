@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 
+import { Intro } from "@/components/ascii/intro";
+
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo" });
@@ -15,6 +17,24 @@ export const metadata: Metadata = {
   description: "Desenvolvedor de software",
 };
 
+// Decide antes da pintura se há abertura; qualquer entrada a encerra, mesmo antes da hidratação.
+const introScript = `try {
+  if (location.pathname === "/" && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let seen;
+    try {
+      seen = sessionStorage.getItem("intro-seen");
+      sessionStorage.setItem("intro-seen", "1");
+    } catch {}
+    if (!seen) {
+      const root = document.documentElement;
+      root.classList.add("intro");
+      for (const type of ["keydown", "pointerdown", "wheel", "touchmove"]) {
+        addEventListener(type, () => root.classList.remove("intro"), { capture: true, once: true, passive: true });
+      }
+    }
+  }
+} catch {}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -25,8 +45,16 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${archivo.variable} ${jetBrainsMono.variable} motion-safe:scroll-smooth`}
       data-scroll-behavior="smooth"
+      // O script abaixo acrescenta a classe "intro" antes de o React hidratar.
+      suppressHydrationWarning
     >
-      <body className="font-sans">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
+      <body className="font-sans">
+        {children}
+        <Intro />
+      </body>
     </html>
   );
 }

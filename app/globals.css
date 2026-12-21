@@ -58,3 +58,19 @@
     no-repeat;
   box-decoration-break: clone;
 }
+
+/* Cobertura da abertura. A animação a retira aos 3,5 s mesmo sem os bundles. */
+.intro-cover {
+  display: none;
+}
+
+html.intro .intro-cover {
+  display: block;
+  animation: intro-out 0s 3.5s forwards;
+}
+
+@keyframes intro-out {
+  to {
+    visibility: hidden;
+  }
+}
