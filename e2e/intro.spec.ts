@@ -154,13 +154,19 @@ test("some normalmente com sessionStorage indisponível", async ({ page }) => {
 });
 
 test("a esfera só é desenhada depois que a abertura sai", async ({ page }) => {
+  const release = await holdScripts(page);
   await open(page);
-  await page.waitForLoadState("load");
-  const drawn = () =>
+  await coverAt(page, -600_000); // no futuro: a chuva não termina durante o teste
+  release();
+  const drawn = (piece: string) =>
     page
-      .locator("[data-ascii='sphere'] canvas")
+      .locator(`[data-ascii='${piece}'] canvas`)
       .evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean));
-  if (await page.locator("html.intro").count()) expect(await drawn()).toBe(false);
+  // O monumento desenhado mostra que os canvas já carregaram.
+  await expect.poll(() => drawn("monument"), { timeout: 15_000 }).toBe(true);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("html")).toHaveClass(intro);
+  expect(await drawn("sphere")).toBe(false);
   await page.keyboard.press("Shift");
-  await expect.poll(drawn).toBe(true);
+  await expect.poll(() => drawn("sphere")).toBe(true);
 });

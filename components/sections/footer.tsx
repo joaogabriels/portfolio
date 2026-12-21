@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { AsciiCanvas } from "@/components/ascii/ascii-canvas";
 import { MotionToggle } from "@/components/ascii/motion-toggle";
 import { site } from "@/content/site";
@@ -43,16 +45,19 @@ export function Footer() {
             {columns.map((column) => (
               <div key={column.title} className="flex flex-col gap-1">
                 <p className="pb-2 text-[14px] font-semibold">{column.title}</p>
-                {column.links.map(([label, href]) => (
-                  <a
-                    key={label}
-                    href={href}
-                    rel={href.startsWith("http") ? "noopener" : undefined}
-                    className="py-1.5 text-[15px] wrap-anywhere text-soft"
-                  >
-                    {label}
-                  </a>
-                ))}
+                {column.links.map(([label, href]) => {
+                  const Anchor = href.startsWith("/#") ? Link : "a";
+                  return (
+                    <Anchor
+                      key={label}
+                      href={href}
+                      rel={href.startsWith("http") ? "noopener" : undefined}
+                      className="py-1.5 text-[15px] wrap-anywhere text-soft"
+                    >
+                      {label}
+                    </Anchor>
+                  );
+                })}
               </div>
             ))}
           </div>

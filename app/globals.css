@@ -93,6 +93,10 @@
   transform: none !important;
 }
 
+[data-hero-text]:focus-within {
+  pointer-events: auto !important;
+}
+
 /* background-size, e não transform: o nome quebra em duas linhas e um pseudo-elemento não se repete em cada uma. */
 @media (prefers-reduced-motion: no-preference) {
   .mark-sweep {

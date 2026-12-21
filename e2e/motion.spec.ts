@@ -26,6 +26,22 @@ const scrollWithin = (target: Locator, fraction: number) =>
 const drawn = (canvas: Locator) =>
   canvas.evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean));
 
+/** Segura a carga do GSAP até `releaseGsap`. */
+const holdGsap = (page: Page) =>
+  page.addInitScript(() => {
+    window.requestIdleCallback = (callback) => {
+      addEventListener("go", () => callback({ didTimeout: false, timeRemaining: () => 1 }), { once: true });
+      return 1;
+    };
+  });
+
+// Reenvia: com a máquina carregada, a hidratação pode ainda não ter registrado o ouvinte.
+const releaseGsap = (page: Page) =>
+  expect(async () => {
+    await page.evaluate(() => dispatchEvent(new Event("go")));
+    await expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
+
 async function expectStatic(page: Page) {
   for (const part of ["[data-chapter-panel]", "[data-chapter-body]", "[data-chapter] [data-ascii='numeral']"]) {
     const all = await page.locator(part).all();
@@ -80,23 +96,53 @@ test("o quinto capítulo está visível ao chegar nele", async ({ page }) => {
 });
 
 test("o que já está na tela quando o GSAP chega não é escondido", async ({ page }) => {
-  // Segura a carga do GSAP até a página já estar rolada.
-  await page.addInitScript(() => {
-    window.requestIdleCallback = (callback) => {
-      addEventListener("go", () => callback({ didTimeout: false, timeRemaining: () => 1 }), { once: true });
-      return 1;
-    };
-  });
+  await holdGsap(page);
   await page.goto("/", { waitUntil: "networkidle" });
   const first = page.locator("[data-chapter]").first();
   await first.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: "instant" }));
-  // Reenvia: com a máquina carregada, a hidratação pode ainda não ter registrado o ouvinte.
-  await expect(async () => {
-    await page.evaluate(() => dispatchEvent(new Event("go")));
-    await expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 1000 });
-  }).toPass({ timeout: 20_000 });
+  await releaseGsap(page);
   await expect(first.locator("[data-chapter-body]")).toHaveCSS("opacity", "1");
   await expect(first.locator("[data-chapter-panel]")).toHaveCSS("clip-path", "none");
+});
+
+test("o monumento já na tela quando o GSAP chega não é apagado", async ({ page }) => {
+  await holdGsap(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+  const monument = page.locator("[data-ascii='monument'] canvas");
+  // Só o topo na tela: pela rolagem, a revelação estaria quase no começo.
+  await monument.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight + 200, behavior: "instant" }));
+  await page.evaluate(() => {
+    document.documentElement.dataset.motion = "paused";
+    document.dispatchEvent(new Event("motionchange"));
+  });
+  await expect.poll(() => drawn(monument)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  const before = await monument.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+  await releaseGsap(page);
+  expect((await monument.evaluate((c: HTMLCanvasElement) => c.toDataURL())) === before).toBe(true);
+});
+
+test("texto apagado do topo não recebe cliques", async ({ page }) => {
+  await open(page);
+  const link = page.getByRole("link", { name: "Ver projetos" });
+  const hit = () =>
+    link.evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      return a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+  expect(await hit()).toBe(true);
+  await scrollWithin(page.locator("[data-hero]"), 0.35);
+  await expect(page.locator("[data-hero-text]")).toHaveCSS("opacity", "0");
+  expect(await hit()).toBe(false);
+
+  await link.focus();
+  await expect(link).toBeFocused();
+  await expect(page.locator("[data-hero-text]")).toHaveCSS("pointer-events", "auto");
+
+  await link.blur();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("[data-hero-text]")).toHaveCSS("pointer-events", "auto");
 });
 
 test("seções abaixo da tela entram ao rolar", async ({ page }) => {

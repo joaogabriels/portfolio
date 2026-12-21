@@ -4,25 +4,23 @@
 // O layout preso (sticky) é só CSS, na variante "cine"; aqui fica o que depende da rolagem.
 import { useEffect } from "react";
 
-import { handleOf, smoothstep } from "@/lib/ascii/engine";
-
 const QUERY = "(min-width: 861px) and (prefers-reduced-motion: no-preference)";
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const pinned = (r: DOMRect) => clamp(-r.top / Math.max(1, r.height - innerHeight));
 
-function progress(el: Element | null | undefined, p: number) {
-  const canvas = el?.querySelector("canvas");
-  if (canvas) handleOf(canvas)?.setProgress(p);
-}
-
 function css(el: HTMLElement | null, style: Partial<CSSStyleDeclaration>) {
   if (el) Object.assign(el.style, style);
 }
 
-const CLEAR = { opacity: "", transform: "", clipPath: "" };
+const CLEAR = { opacity: "", transform: "", clipPath: "", pointerEvents: "" };
 
-function animate() {
+// O motor chega junto com o GSAP, para não entrar no JavaScript inicial.
+function animate({ handleOf, smoothstep }: typeof import("@/lib/ascii/engine"), triggers: typeof ScrollTrigger) {
+  const progress = (el: Element | null, p: number) => {
+    const canvas = el?.querySelector("canvas");
+    if (canvas) handleOf(canvas)?.setProgress(p);
+  };
   const root = document.documentElement;
   const all = <T extends Element = HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
   const hero = document.querySelector<HTMLElement>("[data-hero]");
@@ -46,14 +44,20 @@ function animate() {
     }),
   );
 
+  const monumentProgress = (r: DOMRect) => clamp((innerHeight - r.top) / (r.height * 0.9));
+  const box = monument?.getBoundingClientRect();
+  let holdMonument = !!box && onScreen(box) && monumentProgress(box) < 1;
+
   const frame = () => {
     const vh = innerHeight;
     if (hero) {
       const p = pinned(hero.getBoundingClientRect());
       const burst = smoothstep(0.12, 0.85, p);
+      const opacity = (1 - smoothstep(0.02, 0.3, p)).toFixed(3);
       css(text, {
         transform: `translateY(${(-smoothstep(0, 0.35, p) * 140).toFixed(1)}px)`,
-        opacity: (1 - smoothstep(0.02, 0.3, p)).toFixed(3),
+        opacity,
+        pointerEvents: opacity === "0.000" ? "none" : "", // invisível não pode cobrir a esfera com links
       });
       css(ball, {
         transform: `translateY(${(-smoothstep(0, 0.4, p) * vh * 0.18).toFixed(1)}px) scale(${(1 + burst * 1.6).toFixed(3)})`,
@@ -91,7 +95,8 @@ function animate() {
     });
     if (monument) {
       const r = monument.getBoundingClientRect();
-      progress(monument, clamp((vh - r.top) / (r.height * 0.9)));
+      holdMonument &&= onScreen(r);
+      if (!holdMonument) progress(monument, monumentProgress(r));
     }
   };
 
@@ -113,7 +118,7 @@ function animate() {
     reveal.observe(el);
   }
 
-  const trigger = ScrollTrigger.create({ start: 0, end: "max", onUpdate: frame, onRefresh: frame });
+  const trigger = triggers.create({ start: 0, end: "max", onUpdate: frame, onRefresh: frame });
   document.addEventListener("asciimount", frame); // peça montada depois pega a posição atual
   frame();
   root.dataset.scroll = "ready";
@@ -136,19 +141,20 @@ function animate() {
   };
 }
 
-let ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger;
-
 export function ScrollMotion() {
   useEffect(() => {
     let cancelled = false;
     let media: { revert(): void } | undefined;
     const load = async () => {
-      const [{ gsap }, plugin] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+      const [{ gsap }, { ScrollTrigger }, engine] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+        import("@/lib/ascii/engine"),
+      ]);
       if (cancelled) return;
-      ScrollTrigger = plugin.ScrollTrigger;
       gsap.registerPlugin(ScrollTrigger);
       const matched = gsap.matchMedia();
-      matched.add(QUERY, animate);
+      matched.add(QUERY, () => animate(engine, ScrollTrigger));
       media = matched;
     };
     // Sem o chunk a página fica como sem animação, sem os trechos presos.
