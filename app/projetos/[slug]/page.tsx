@@ -21,7 +21,11 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await find(params);
-  return { title: `${project.title} - ${site.name}`, description: project.summary };
+  return {
+    title: `${project.title} - ${site.name}`,
+    description: project.summary,
+    alternates: { canonical: `/projetos/${project.slug}` },
+  };
 }
 
 const row = "grid gap-x-12 gap-y-3 sm:grid-cols-[200px_1fr]";

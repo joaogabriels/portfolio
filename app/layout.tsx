@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 
 import { Intro } from "@/components/ascii/intro";
+import { site } from "@/content/site";
 
 import "./globals.css";
 
@@ -12,9 +13,13 @@ const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
+// Sem título aqui: o Next copia o título e a descrição de cada página para openGraph.
 export const metadata: Metadata = {
-  title: "João Evangelista - Portfolio",
-  description: "Desenvolvedor de software",
+  metadataBase: new URL(site.url),
+  title: `${site.name} - ${site.role}`,
+  description: `${site.role} em ${site.base}. ${site.summary}`,
+  openGraph: { type: "website", locale: "pt_BR", siteName: site.name },
+  twitter: { card: "summary_large_image" },
 };
 
 // Antes da pintura: liga o layout preso à rolagem e decide se há abertura; qualquer entrada a encerra, mesmo antes da hidratação.
