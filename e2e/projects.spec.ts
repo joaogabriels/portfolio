@@ -4,8 +4,6 @@ import { projects, site } from "../content/site.ts";
 
 test.use({ javaScriptEnabled: false });
 
-const pilot = projects[0];
-
 for (const project of projects) {
   test(`página de ${project.slug} mostra problema, papel e tecnologias`, async ({ page }) => {
     const response = await page.goto(`/projetos/${project.slug}`);
@@ -17,6 +15,7 @@ for (const project of projects) {
       await expect(page.locator("li").getByText(item, { exact: true })).toBeVisible();
     }
     await expect(page.locator("#contato a[href^='mailto:']")).toHaveAttribute("href", `mailto:${site.email}`);
+    await expect(page.locator("#contato p").first()).toHaveText("CONTATO"); // a numeração é só da home
     // Os links do cabeçalho e do rodapé voltam para a home.
     for (const anchor of ["inicio", "trajetoria", "projetos"]) {
       for (const link of await page.locator(`a[href$='#${anchor}']`).all()) {
@@ -31,26 +30,30 @@ test("projeto desconhecido responde 404", async ({ page }) => {
 });
 
 test("cada cartão leva à sua página", async ({ page }) => {
-  await page.goto("/");
   for (const project of projects) {
-    await expect(page.getByRole("link", { name: project.title })).toHaveAttribute("href", `/projetos/${project.slug}`);
+    await page.goto("/");
+    await page.getByRole("link", { name: project.title }).click();
+    await expect(page.locator("h1")).toHaveText(`${project.title}.`);
   }
 });
 
-test("capa do piloto carrega na página e no cartão, com até 80 KB", async ({ page, request }) => {
-  const cover = await request.get(pilot.cover);
-  expect(cover.status()).toBe(200);
-  expect((await cover.body()).length).toBeLessThanOrEqual(80 * 1024);
+const loaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 
-  const loaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
-  await page.goto(`/projetos/${pilot.slug}`);
-  const image = page.getByRole("img", { name: pilot.coverAlt });
-  await image.scrollIntoViewIfNeeded();
-  await expect.poll(() => image.evaluate(loaded)).toBe(true);
+for (const project of projects) {
+  test(`capa de ${project.slug} carrega na página e no cartão, com até 80 KB`, async ({ page, request }) => {
+    const cover = await request.get(project.cover);
+    expect(cover.status()).toBe(200);
+    expect((await cover.body()).length).toBeLessThanOrEqual(80 * 1024);
 
-  await page.goto("/");
-  const card = page.locator(`a[href='/projetos/${pilot.slug}'] img`);
-  await card.scrollIntoViewIfNeeded();
-  await expect(card).toHaveAttribute("alt", "");
-  await expect.poll(() => card.evaluate(loaded)).toBe(true);
-});
+    await page.goto(`/projetos/${project.slug}`);
+    const image = page.getByRole("img", { name: project.coverAlt });
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(loaded)).toBe(true);
+
+    await page.goto("/");
+    const card = page.locator(`a[href='/projetos/${project.slug}'] img`);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveAttribute("alt", "");
+    await expect.poll(() => card.evaluate(loaded)).toBe(true);
+  });
+}

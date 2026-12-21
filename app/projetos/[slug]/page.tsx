@@ -7,7 +7,6 @@ import { PageShell } from "@/components/page-shell";
 import { Contact } from "@/components/sections/contact";
 import { Badge } from "@/components/ui/badge";
 import { projects, site } from "@/content/site";
-import { hasCover } from "@/lib/cover";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,17 +46,15 @@ export default async function ProjectPage({ params }: Props) {
 
         <div className="rounded-[28px] bg-sky/12 p-10 max-sm:p-3">
           <div className="mx-auto aspect-[4/3] w-full max-w-[760px]">
-            {hasCover(project.cover) && (
-              <Image
-                src={project.cover}
-                alt={project.coverAlt}
-                width={760}
-                height={570}
-                sizes="(min-width: 860px) 760px, 100vw"
-                loading="eager"
-                className="h-full w-full"
-              />
-            )}
+            <Image
+              src={project.cover}
+              alt={project.coverAlt}
+              width={760}
+              height={570}
+              sizes="(min-width: 860px) 760px, 100vw"
+              loading="eager"
+              className="h-full w-full"
+            />
           </div>
         </div>
 
@@ -94,7 +91,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </dl>
       </article>
-      <Contact />
+      <Contact label="CONTATO" />
     </PageShell>
   );
 }

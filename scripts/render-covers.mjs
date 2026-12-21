@@ -5,7 +5,11 @@ import { stripTypeScriptTypes } from "node:module";
 
 import { chromium } from "@playwright/test";
 
-const covers = [["marketplace-veterinario", "phone", "createPhoneCover"]];
+const covers = [
+  ["marketplace-veterinario", "phone", "createPhoneCover"],
+  ["gestao-de-locadoras", "car", "createCarCover"],
+  ["operacao-crm-whatsapp", "desk", "createDeskCover"],
+];
 const root = new URL("..", import.meta.url);
 const font = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=block";
 

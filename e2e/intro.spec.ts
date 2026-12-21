@@ -162,8 +162,9 @@ test("a esfera só é desenhada depois que a abertura sai", async ({ page }) => 
     page
       .locator(`[data-ascii='${piece}'] canvas`)
       .evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean));
-  // O monumento desenhado mostra que os canvas já carregaram.
-  await expect.poll(() => drawn("monument"), { timeout: 15_000 }).toBe(true);
+  // Canvas redimensionado (o padrão é 300 px) mostra que os desenhos carregaram; o monumento, fora da tela, pode estar apagado pela rolagem.
+  const width = () => page.locator("[data-ascii='monument'] canvas").evaluate((c: HTMLCanvasElement) => c.width);
+  await expect.poll(width, { timeout: 15_000 }).not.toBe(300);
   await page.waitForLoadState("networkidle");
   await expect(page.locator("html")).toHaveClass(intro);
   expect(await drawn("sphere")).toBe(false);
