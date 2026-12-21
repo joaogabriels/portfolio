@@ -2,10 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
+import type { Drawn } from "@/lib/ascii/diagrams";
+
 type Props = { label?: string; className?: string } & (
   | { piece: "sphere"; labels: string[] }
   | { piece: "numeral"; n: number }
   | { piece: "monument" }
+  | { piece: "diagram"; id: Drawn }
 );
 
 // Sem rótulo o canvas é decorativo.
@@ -39,7 +42,9 @@ export function AsciiCanvas({ label, className, ...props }: Props) {
           ? import("@/lib/ascii/sphere").then((m) => m.createSphere(props.labels))
           : props.piece === "numeral"
             ? import("@/lib/ascii/numeral").then((m) => m.createNumeral(props.n))
-            : import("@/lib/ascii/monument").then((m) => m.createMonument()),
+            : props.piece === "diagram"
+              ? import("@/lib/ascii/diagrams").then((m) => m.createDiagram(props.id))
+              : import("@/lib/ascii/monument").then((m) => m.createMonument()),
       ]);
       if (!cancelled && canvas) handle = mount(canvas, piece);
     };

@@ -22,7 +22,11 @@ export function Chapters() {
                 data-ascii="diagram"
                 data-ascii-id={chapter.diagram}
                 className="aspect-[5/6] w-full rounded-[28px] bg-sky/14"
-              />
+              >
+                {chapter.diagram === "screen" && (
+                  <AsciiCanvas piece="diagram" id={chapter.diagram} label={chapter.diagramLabel} />
+                )}
+              </div>
             </div>
             <div className="flex flex-[1_1_380px] flex-col gap-7">
               <div data-ascii="numeral" data-ascii-id={number} className="-ml-2.5 h-[200px] w-80 max-w-full">
