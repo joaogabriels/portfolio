@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Portfólio · Início</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5fbff}
+html{scroll-behavior:smooth}
+a{color:#0069b4}a:hover{color:#05263d}
+a:focus-visible,button:focus-visible{outline:2px solid #0069b4;outline-offset:3px}
+@keyframes pf-sweep{from{background-size:0% 100%}to{background-size:100% 100%}}
+.pf-mark{animation:pf-sweep 1100ms cubic-bezier(0.2,0,0,1) 2.6s both}
+@media (prefers-reduced-motion: reduce){.pf-mark{animation:none}html{scroll-behavior:auto}}
+</style>
+</helmet>
+<div style="position: relative; overflow: clip; min-height: 100vh; background-color: #f5fbff; color: #05263d; font-family: Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(ellipse 1700px 1300px at 50% 0%, rgba(14, 150, 249, 0.340) 0.0%, rgba(14, 150, 249, 0.332) 10.0%, rgba(14, 150, 249, 0.308) 20.0%, rgba(14, 150, 249, 0.270) 30.0%, rgba(14, 150, 249, 0.223) 40.0%, rgba(14, 150, 249, 0.170) 50.0%, rgba(14, 150, 249, 0.117) 60.0%, rgba(14, 150, 249, 0.070) 70.0%, rgba(14, 150, 249, 0.032) 80.0%, rgba(14, 150, 249, 0.008) 90.0%, rgba(14, 150, 249, 0.000) 100.0%)"></div>
+
+  <header style="position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 32px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+    <a href="#inicio" style="display: flex; align-items: center; gap: 12px; color: #05263d; text-decoration: none">
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="#ddf0fd"></path><path d="M16 2 28 9 16 16z" fill="#0e96f9"></path><path d="M4 9l12 7v14L4 23z" fill="#0069b4"></path><path d="M28 9 16 16v14l12-7z" fill="#05263d"></path></svg>
+      <span style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em">[Seu nome]</span>
+    </a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+      <a href="#trajetoria" style="padding: 12px 14px; color: #345c79; text-decoration: none; font-size: 15px; font-weight: 500">Trajetória</a>
+      <a href="#projetos" style="padding: 12px 14px; color: #345c79; text-decoration: none; font-size: 15px; font-weight: 500">Projetos</a>
+      <a href="#contato" style="margin-left: 16px; display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 9999px; background: #0e96f9; color: #05263d; text-decoration: none; font-size: 15px; font-weight: 600; box-shadow: 0 12px 32px -12px rgba(0, 105, 180, 0.55)">Vamos conversar</a>
+    </nav>
+  </header>
+
+  <section id="inicio" ref="{{ setHero }}" style="position: relative; z-index: 1; height: {{ heroH }}">
+    <div style="position: sticky; top: 0; height: {{ heroIn }}; box-sizing: border-box; padding: 72px 40px 0; display: flex; flex-direction: column; align-items: center; text-align: center">
+    <div ref="{{ setHeroText }}" style="display: flex; flex-direction: column; align-items: center; will-change: transform, opacity">
+      <h1 style="margin: 0; max-width: 1000px; font-size: clamp(52px, 7.4vw, 112px); line-height: 1; font-weight: 500; letter-spacing: -0.05em; color: #05263d">Olá, eu sou <mark class="pf-mark" style="color: inherit; background-color: transparent; background-image: linear-gradient(180deg, transparent 0%, transparent 58%, rgba(14, 150, 249, 0.32) 58%, rgba(14, 150, 249, 0.32) 90%, transparent 90%); background-repeat: no-repeat; padding: 0 0.12em; margin: 0 -0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background-size: 100% 100%">[Seu nome]</mark>.</h1>
+      <p style="margin: 32px 0 0; max-width: 560px; font-size: 19px; line-height: 30px; color: #345c79">[Sua função] em Belo Horizonte. Role a página para conhecer a história e as provas.</p>
+      <div style="margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+        <a href="#trajetoria" style="display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 28px; border-radius: 12px; background: #0e96f9; color: #05263d; text-decoration: none; font-size: 16px; font-weight: 600; box-shadow: 0 16px 40px -16px rgba(0, 105, 180, 0.6)">Conhecer minha trajetória<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+        <a href="#projetos" style="display: inline-flex; align-items: center; height: 56px; padding: 0 20px; color: #05263d; text-decoration: none; font-size: 16px; font-weight: 600">Ver projetos</a>
+      </div>
+    </div>
+    <div style="width: 100%; max-width: 900px; height: {{ sphH }}; flex: {{ sphFlex }}; min-height: 0; margin-top: 8px">
+      <canvas ref="{{ setSphere }}" role="img" aria-label="Esfera low poly desenhada em caracteres ASCII; ao rolar, ela se abre em facetas e revela o resto da página" style="display: block; width: 100%; height: 100%; will-change: transform, opacity"></canvas>
+    </div>
+    </div>
+  </section>
+
+  <section id="trajetoria" style="position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 160px 40px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 48px">
+    <div ref="{{ secSobre }}" style="display: flex; flex-direction: column; gap: 32px; opacity: {{ rv.sobre.o }}; transform: translateY({{ rv.sobre.y }}px); transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1), transform 900ms cubic-bezier(0.2, 0, 0, 1)">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: #0069b4">01 — TRAJETÓRIA</span>
+      <h2 style="margin: 0; max-width: 1040px; font-size: clamp(48px, 6vw, 88px); line-height: 1.02; font-weight: 500; letter-spacing: -0.045em">Atuo em <mark style="color: inherit; background-color: transparent; background-image: linear-gradient(180deg, transparent 0%, transparent 58%, rgba(14, 150, 249, 0.32) 58%, rgba(14, 150, 249, 0.32) 90%, transparent 90%); background-repeat: no-repeat; padding: 0 0.12em; margin: 0 -0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background-size: 100% 100%">[área X]</mark>, <mark style="color: inherit; background-color: transparent; background-image: linear-gradient(180deg, transparent 0%, transparent 58%, rgba(14, 150, 249, 0.32) 58%, rgba(14, 150, 249, 0.32) 90%, transparent 90%); background-repeat: no-repeat; padding: 0 0.12em; margin: 0 -0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background-size: 100% 100%">[área Y]</mark> e <mark style="color: inherit; background-color: transparent; background-image: linear-gradient(180deg, transparent 0%, transparent 58%, rgba(14, 150, 249, 0.32) 58%, rgba(14, 150, 249, 0.32) 90%, transparent 90%); background-repeat: no-repeat; padding: 0 0.12em; margin: 0 -0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background-size: 100% 100%">[área Z]</mark>.</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 32px 80px; align-items: flex-start">
+        <p style="flex: 1.4 1 420px; margin: 0; font-size: 22px; line-height: 34px; color: #05263d">[Uma ou duas frases sobre como você chegou até aqui e o que te diferencia.] Abaixo, a história desde o começo.</p>
+        <div style="flex: 1 1 300px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px">
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #345c79">BASE</span><span style="font-size: 18px; line-height: 26px; font-weight: 500">Belo Horizonte, MG</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #345c79">NA ÁREA DESDE</span><span style="font-size: 18px; line-height: 26px; font-weight: 500">[Ano]</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #345c79">HOJE</span><span style="font-size: 18px; line-height: 26px; font-weight: 500">[Cargo · Empresa]</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #345c79">PROJETOS</span><span style="font-size: 18px; line-height: 26px; font-weight: 500">[Quantidade]</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Capítulos da trajetória" style="position: relative; z-index: 1; padding-top: 64px">
+    <div ref="{{ setW0 }}" style="position: relative; height: {{ chH }}">
+      <div style="position: sticky; top: 0; height: {{ inH }}; display: flex; align-items: center">
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 72px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; gap: 48px 96px">
+          <div ref="{{ setP0 }}" style="flex: 1.1 1 420px; max-width: 540px; will-change: transform, clip-path">
+            <div data-picture-slot="" style="width: 100%; aspect-ratio: 5 / 6; border-radius: 28px; background: rgba(14, 150, 249, 0.14); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Foto do capítulo 1</div>
+          </div>
+          <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 28px">
+            <canvas ref="{{ setN0 }}" role="img" aria-label="Capítulo 01" style="display: block; width: 320px; max-width: 100%; height: 200px; margin-left: -10px; transform-origin: left bottom; will-change: transform, opacity"></canvas>
+            <div ref="{{ setB0 }}" style="display: flex; flex-direction: column; gap: 20px; will-change: transform, opacity">
+              <span style="font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: #0069b4">[Ano] · [Escola, curso ou primeiro projeto]</span>
+              <h3 style="margin: 0; font-size: clamp(40px, 4vw, 56px); line-height: 1; font-weight: 500; letter-spacing: -0.04em">O começo</h3>
+              <p style="margin: 0; max-width: 480px; font-size: 19px; line-height: 30px; color: #05263d">[Como você começou: o primeiro contato com a área, onde e por quê.]</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Área X]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Ferramenta]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Resultado]</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div ref="{{ setW1 }}" style="position: relative; height: {{ chH }}">
+      <div style="position: sticky; top: 0; height: {{ inH }}; display: flex; align-items: center">
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 72px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; flex-direction: row-reverse; align-items: center; gap: 48px 96px">
+          <div ref="{{ setP1 }}" style="flex: 1.1 1 420px; max-width: 540px; will-change: transform, clip-path">
+            <div data-picture-slot="" style="width: 100%; aspect-ratio: 5 / 6; border-radius: 28px; background: rgba(14, 150, 249, 0.14); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Foto do capítulo 2</div>
+          </div>
+          <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 28px">
+            <canvas ref="{{ setN1 }}" role="img" aria-label="Capítulo 02" style="display: block; width: 320px; max-width: 100%; height: 200px; margin-left: -10px; transform-origin: left bottom; will-change: transform, opacity"></canvas>
+            <div ref="{{ setB1 }}" style="display: flex; flex-direction: column; gap: 20px; will-change: transform, opacity">
+              <span style="font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: #0069b4">[Ano] – [Ano] · [Empresa ou cliente]</span>
+              <h3 style="margin: 0; font-size: clamp(40px, 4vw, 56px); line-height: 1; font-weight: 500; letter-spacing: -0.04em">[Primeiro trabalho]</h3>
+              <p style="margin: 0; max-width: 480px; font-size: 19px; line-height: 30px; color: #05263d">[O que você fazia no dia a dia e o que aprendeu ali que usa até hoje.]</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Área X]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Ferramenta]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Resultado]</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div ref="{{ setW2 }}" style="position: relative; height: {{ chH }}">
+      <div style="position: sticky; top: 0; height: {{ inH }}; display: flex; align-items: center">
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 72px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; gap: 48px 96px">
+          <div ref="{{ setP2 }}" style="flex: 1.1 1 420px; max-width: 540px; will-change: transform, clip-path">
+            <div data-picture-slot="" style="width: 100%; aspect-ratio: 5 / 6; border-radius: 28px; background: rgba(14, 150, 249, 0.14); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Foto do capítulo 3</div>
+          </div>
+          <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 28px">
+            <canvas ref="{{ setN2 }}" role="img" aria-label="Capítulo 03" style="display: block; width: 320px; max-width: 100%; height: 200px; margin-left: -10px; transform-origin: left bottom; will-change: transform, opacity"></canvas>
+            <div ref="{{ setB2 }}" style="display: flex; flex-direction: column; gap: 20px; will-change: transform, opacity">
+              <span style="font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: #0069b4">[Ano] – [Ano] · [Empresa ou projeto]</span>
+              <h3 style="margin: 0; font-size: clamp(40px, 4vw, 56px); line-height: 1; font-weight: 500; letter-spacing: -0.04em">[A virada]</h3>
+              <p style="margin: 0; max-width: 480px; font-size: 19px; line-height: 30px; color: #05263d">[O momento em que você passou a atuar em X e Y: o projeto, a decisão ou a pessoa que mudou o rumo.]</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Área X]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Ferramenta]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Resultado]</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div ref="{{ setW3 }}" style="position: relative; height: {{ chH }}">
+      <div style="position: sticky; top: 0; height: {{ inH }}; display: flex; align-items: center">
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 72px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; flex-direction: row-reverse; align-items: center; gap: 48px 96px">
+          <div ref="{{ setP3 }}" style="flex: 1.1 1 420px; max-width: 540px; will-change: transform, clip-path">
+            <div data-picture-slot="" style="width: 100%; aspect-ratio: 5 / 6; border-radius: 28px; background: rgba(14, 150, 249, 0.14); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Foto do capítulo 4</div>
+          </div>
+          <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 28px">
+            <canvas ref="{{ setN3 }}" role="img" aria-label="Capítulo 04" style="display: block; width: 320px; max-width: 100%; height: 200px; margin-left: -10px; transform-origin: left bottom; will-change: transform, opacity"></canvas>
+            <div ref="{{ setB3 }}" style="display: flex; flex-direction: column; gap: 20px; will-change: transform, opacity">
+              <span style="font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: #0069b4">[Ano] – hoje · [Empresa atual]</span>
+              <h3 style="margin: 0; font-size: clamp(40px, 4vw, 56px); line-height: 1; font-weight: 500; letter-spacing: -0.04em">[Onde estou hoje]</h3>
+              <p style="margin: 0; max-width: 480px; font-size: 19px; line-height: 30px; color: #05263d">[Seu papel atual e o tipo de problema que você resolve. Um número real, se tiver.]</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Área X]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Ferramenta]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Resultado]</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div ref="{{ setW4 }}" style="position: relative; height: {{ chH }}">
+      <div style="position: sticky; top: 0; height: {{ inH }}; display: flex; align-items: center">
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 72px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; gap: 48px 96px">
+          <div ref="{{ setP4 }}" style="flex: 1.1 1 420px; max-width: 540px; will-change: transform, clip-path">
+            <div data-picture-slot="" style="width: 100%; aspect-ratio: 5 / 6; border-radius: 28px; background: rgba(14, 150, 249, 0.14); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Foto do capítulo 5</div>
+          </div>
+          <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 28px">
+            <canvas ref="{{ setN4 }}" role="img" aria-label="Capítulo 05" style="display: block; width: 320px; max-width: 100%; height: 200px; margin-left: -10px; transform-origin: left bottom; will-change: transform, opacity"></canvas>
+            <div ref="{{ setB4 }}" style="display: flex; flex-direction: column; gap: 20px; will-change: transform, opacity">
+              <span style="font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: #0069b4">Próximo capítulo · [Seu objetivo]</span>
+              <h3 style="margin: 0; font-size: clamp(40px, 4vw, 56px); line-height: 1; font-weight: 500; letter-spacing: -0.04em">[O que vem agora]</h3>
+              <p style="margin: 0; max-width: 480px; font-size: 19px; line-height: 30px; color: #05263d">[O que você quer construir a seguir e com quem gostaria de trabalhar.]</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Área X]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Ferramenta]</span><span style="padding: 8px 14px; border-radius: 9999px; background: rgba(14, 150, 249, 0.12); color: #0069b4; font-size: 13px; font-weight: 600">[Resultado]</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projetos" style="position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 200px 40px 0; box-sizing: border-box">
+    <div ref="{{ secProj }}" style="display: flex; flex-direction: column; gap: 56px; opacity: {{ rv.proj.o }}; transform: translateY({{ rv.proj.y }}px); transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1), transform 900ms cubic-bezier(0.2, 0, 0, 1)">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px">
+        <div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 24px">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: #0069b4">02 — PROVAS</span>
+          <h2 style="margin: 0; font-size: clamp(48px, 6vw, 88px); line-height: 1.02; font-weight: 500; letter-spacing: -0.045em">Não acredita? Pode <mark style="color: inherit; background-color: transparent; background-image: linear-gradient(180deg, transparent 0%, transparent 58%, rgba(14, 150, 249, 0.32) 58%, rgba(14, 150, 249, 0.32) 90%, transparent 90%); background-repeat: no-repeat; padding: 0 0.12em; margin: 0 -0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background-size: 100% 100%">conferir</mark>.</h2>
+          <p style="margin: 0; max-width: 520px; font-size: 19px; line-height: 30px; color: #345c79">Projetos, código e quem já trabalhou comigo. Está tudo aqui.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <a href="#projetos" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 9999px; background: rgba(255, 255, 255, 0.65); box-shadow: 0 12px 28px -18px rgba(0, 105, 180, 0.5); color: #05263d; text-decoration: none; font-size: 15px; font-weight: 600">GitHub<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+          <a href="#projetos" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 9999px; background: rgba(255, 255, 255, 0.65); box-shadow: 0 12px 28px -18px rgba(0, 105, 180, 0.5); color: #05263d; text-decoration: none; font-size: 15px; font-weight: 600">LinkedIn<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+          <a href="#projetos" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 9999px; background: rgba(255, 255, 255, 0.65); box-shadow: 0 12px 28px -18px rgba(0, 105, 180, 0.5); color: #05263d; text-decoration: none; font-size: 15px; font-weight: 600">Currículo em PDF<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 32px">
+        <a href="#projetos" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px; color: #05263d; text-decoration: none">
+          <div data-picture-slot="" style="width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; background: rgba(14, 150, 249, 0.12); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Capa do projeto</div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 20px; line-height: 26px; font-weight: 600">[Nome do projeto]</span><span style="font-size: 15px; line-height: 22px; color: #345c79">[Ano] · [O que você fez] · [Resultado]</span></div>
+        </a>
+        <a href="#projetos" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px; color: #05263d; text-decoration: none">
+          <div data-picture-slot="" style="width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; background: rgba(14, 150, 249, 0.12); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Capa do projeto</div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 20px; line-height: 26px; font-weight: 600">[Nome do projeto]</span><span style="font-size: 15px; line-height: 22px; color: #345c79">[Ano] · [O que você fez] · [Resultado]</span></div>
+        </a>
+        <a href="#projetos" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px; color: #05263d; text-decoration: none">
+          <div data-picture-slot="" style="width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; background: rgba(14, 150, 249, 0.12); display: flex; align-items: center; justify-content: center; color: #345c79; font-size: 15px; font-weight: 600">Capa do projeto</div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 20px; line-height: 26px; font-weight: 600">[Nome do projeto]</span><span style="font-size: 15px; line-height: 22px; color: #345c79">[Ano] · [O que você fez] · [Resultado]</span></div>
+        </a>
+      </div>
+      <figure style="margin: 24px 0 0; padding: 48px; border-radius: 28px; background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%); box-shadow: 0 40px 80px -48px rgba(0, 105, 180, 0.45); display: flex; flex-direction: column; gap: 24px">
+        <blockquote style="margin: 0; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.3; font-weight: 500; letter-spacing: -0.02em; color: #05263d">“[Um depoimento curto de alguém que trabalhou com você, falando do resultado.]”</blockquote>
+        <figcaption style="font-size: 15px; line-height: 22px; color: #345c79"><span style="font-weight: 600; color: #05263d">[Nome]</span> · [Cargo, Empresa]</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="contato" style="position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 200px 40px 160px; box-sizing: border-box">
+    <div ref="{{ secCont }}" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 32px; opacity: {{ rv.cont.o }}; transform: translateY({{ rv.cont.y }}px); transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1), transform 900ms cubic-bezier(0.2, 0, 0, 1)">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: #0069b4">03 — CONTATO</span>
+      <h2 style="margin: 0; max-width: 900px; font-size: clamp(48px, 6.4vw, 96px); line-height: 1; font-weight: 500; letter-spacing: -0.05em">Tem um <mark style="color: inherit; background-color: transparent; background-image: linear-gradient(180deg, transparent 0%, transparent 58%, rgba(14, 150, 249, 0.32) 58%, rgba(14, 150, 249, 0.32) 90%, transparent 90%); background-repeat: no-repeat; padding: 0 0.12em; margin: 0 -0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background-size: {{ markCont }}; transition: background-size 1100ms cubic-bezier(0.2, 0, 0, 1) 400ms">projeto</mark> em mente?</h2>
+      <p style="margin: 0; max-width: 520px; font-size: 19px; line-height: 30px; color: #345c79">Pode mandar a ideia ainda crua. Respondo pelo [seu e-mail].</p>
+      <a href="#contato" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 28px; border-radius: 12px; background: #0e96f9; color: #05263d; text-decoration: none; font-size: 16px; font-weight: 600; box-shadow: 0 16px 40px -16px rgba(0, 105, 180, 0.6)">Vamos conversar<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+    </div>
+  </section>
+
+  <footer style="position: relative; z-index: 1">
+    <div ref="{{ secFoot }}" style="max-width: 1200px; margin: 0 auto; padding: 40px 40px 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 88px; opacity: {{ rv.foot.o }}; transform: translateY({{ rv.foot.y }}px); transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1), transform 900ms cubic-bezier(0.2, 0, 0, 1)">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px">
+        <div style="flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 16px">
+          <span style="font-size: 20px; font-weight: 600; letter-spacing: -0.02em">[Seu nome]</span>
+          <p style="margin: 0; font-size: 16px; line-height: 24px; color: #345c79">[Sua função] em Belo Horizonte. Aberto a projetos e a boas conversas.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 40px 72px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="padding-bottom: 8px; font-size: 14px; font-weight: 600">Navegar</span>
+            <a href="#inicio" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">Início</a>
+            <a href="#trajetoria" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">Trajetória</a>
+            <a href="#projetos" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">Projetos</a>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="padding-bottom: 8px; font-size: 14px; font-weight: 600">Provas</span>
+            <a href="#projetos" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">GitHub</a>
+            <a href="#projetos" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">LinkedIn</a>
+            <a href="#projetos" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">Currículo</a>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="padding-bottom: 8px; font-size: 14px; font-weight: 600">Contato</span>
+            <a href="#contato" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">Vamos conversar</a>
+            <a href="#contato" style="padding: 6px 0; font-size: 15px; color: #345c79; text-decoration: none">[seu e-mail]</a>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 18px; color: #345c79">
+        <span>Desenhado com curiosidade em Minas Gerais</span>
+        <span>© 2026 [Seu nome]. Todos os direitos reservados.</span>
+      </div>
+    </div>
+    <canvas ref="{{ setScene }}" role="img" aria-label="Monumento da Praça Milton Campos, em Betim, só em contorno ASCII azul: as duas torres com sinos, o arco central com a cruz e a porta, com pássaros voando" style="display: block; width: 100%; height: 600px; -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.000) 0.0%, rgba(0, 0, 0, 0.038) 2.0%, rgba(0, 0, 0, 0.146) 4.0%, rgba(0, 0, 0, 0.309) 6.0%, rgba(0, 0, 0, 0.500) 8.0%, rgba(0, 0, 0, 0.691) 10.0%, rgba(0, 0, 0, 0.854) 12.0%, rgba(0, 0, 0, 0.962) 14.0%, rgba(0, 0, 0, 1.000) 16.0%, rgba(0, 0, 0, 1) 100%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.000) 0.0%, rgba(0, 0, 0, 0.038) 2.0%, rgba(0, 0, 0, 0.146) 4.0%, rgba(0, 0, 0, 0.309) 6.0%, rgba(0, 0, 0, 0.500) 8.0%, rgba(0, 0, 0, 0.691) 10.0%, rgba(0, 0, 0, 0.854) 12.0%, rgba(0, 0, 0, 0.962) 14.0%, rgba(0, 0, 0, 1.000) 16.0%, rgba(0, 0, 0, 1) 100%)"></canvas>
+  </footer>
+
+  <svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; opacity: 0.22; mix-blend-mode: multiply; pointer-events: none">
+    <filter id="pf-grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.02  0 0 0 0 0.25  0 0 0 0 0.45  0 0 0 -1.4 1.05"></feColorMatrix></filter>
+    <rect width="100%" height="100%" filter="url(#pf-grain)"></rect>
+  </svg>
+
+  <sc-if value="{{ introVisible }}" hint-placeholder-val="{{ false }}">
+    <canvas ref="{{ setIntro }}" aria-hidden="true" style="position: absolute; top: 0; left: 0; z-index: 10; width: 100%; height: min(100vh, 1000px); pointer-events: none"></canvas>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"abertura":{"editor":"boolean","default":true},"areas":{"editor":"text","default":"Área X, Área Y, Área Z"},"$preview":{"width":1440,"height":10900}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.t0 = performance.now();
+    this.mesh = this.buildMesh();
+    this.atlases = {};
+    this.blocks = this.blocks || [];
+    this.secs = this.secs || {};
+    this.last = { sphere: -1, scene: -1, intro: -1, icon: -1 };
+    this.iconMix = { from: 0, to: 0, at: 0 };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('600 12px "JetBrains Mono"'),
+        document.fonts.load('600 14px Archivo')
+      ]).then(() => { this.atlases = {}; }).catch(() => {});
+    }
+    const intro = (this.props.abertura ?? true) && !this.reduce;
+    if (intro) {
+      this.introStart = performance.now();
+      this.introTimer = setTimeout(() => this.setState({ phase: 'done' }), 2700);
+    } else {
+      this.setState({ phase: 'done' });
+    }
+    const loop = (now) => { this.frame(now); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.introTimer);
+  }
+
+  labels() {
+    return String(this.props.areas ?? 'Área X, Área Y, Área Z').split(',').map((s) => s.trim()).filter(Boolean);
+  }
+
+  hash(x, y, s) {
+    const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+
+  /* ---------- frame loop and scroll ---------- */
+
+  frame(now) {
+    const t = (now - this.t0) / 1000;
+    const vh = window.innerHeight || 900;
+    const se = document.scrollingElement || document.documentElement;
+    const scrollable = !!se && se.scrollHeight > vh + 80 && vh <= 1400;
+    const s = this.state || {};
+    const patch = {};
+    if (scrollable !== !!s.scrollable) patch.scrollable = scrollable;
+    if (scrollable && Math.abs(vh - (s.vh || 0)) > 40) patch.vh = vh;
+    if (scrollable) {
+      const seen = Object.assign({}, s.seen || {});
+      let changed = false;
+      for (const k in this.secs) {
+        const el = this.secs[k];
+        if (!el || seen[k]) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < vh * 0.85) { seen[k] = true; changed = true; }
+      }
+      if (changed) patch.seen = seen;
+    }
+    if (Object.keys(patch).length) this.setState(patch);
+    this.animChapters(scrollable, vh);
+
+    let heroP = 0, burst = 0;
+    const sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    if (scrollable && this.heroEl) {
+      const r = this.heroEl.getBoundingClientRect();
+      heroP = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh)));
+      burst = sm(0.12, 0.85, heroP);
+      if (this.heroText) {
+        this.heroText.style.transform = 'translateY(' + (-sm(0, 0.35, heroP) * 140).toFixed(1) + 'px)';
+        this.heroText.style.opacity = String((1 - sm(0.02, 0.3, heroP)).toFixed(3));
+      }
+      if (this.sphereEl) {
+        this.sphereEl.style.transform = 'translateY(' + (-sm(0, 0.4, heroP) * vh * 0.18).toFixed(1) + 'px) scale(' + (1 + burst * 1.6).toFixed(3) + ')';
+        this.sphereEl.style.opacity = String((1 - sm(0.72, 1, heroP)).toFixed(3));
+      }
+    } else if (this.heroAnimOn) {
+      if (this.heroText) { this.heroText.style.transform = ''; this.heroText.style.opacity = ''; }
+      if (this.sphereEl) { this.sphereEl.style.transform = ''; this.sphereEl.style.opacity = ''; }
+    }
+    this.heroAnimOn = scrollable;
+
+    if (this.introEl && this.introStart && now - this.last.intro > 40) { this.last.intro = now; this.drawIntro(now - this.introStart); }
+    if (now - this.last.sphere > 33 && this.visible(this.sphereEl, vh)) {
+      this.last.sphere = now;
+      this.drawSphere(t, t * 0.22 + heroP * 3, 0.3 + 0.08 * Math.sin(t * 0.5), Math.floor(t / 2.4) % 6, this.labels(), burst);
+    }
+    if (now - this.last.scene > 70 && this.visible(this.sceneEl, vh)) { this.last.scene = now; this.drawScene(t, vh); }
+    this.drawNumbers(now, t, vh);
+  }
+
+  visible(el, vh) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.bottom > -100 && r.top < vh + 100;
+  }
+
+  fit(c) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return null;
+    const W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h, dpr: dpr };
+  }
+
+  /* ---------- ASCII engine: supersampled luminance -> glyphs ---------- */
+
+  atlas(CW, CH, px, dpr) {
+    const key = CW + 'x' + CH + '@' + px + '@' + dpr;
+    if (this.atlases[key]) return this.atlases[key];
+    const chars = ' .,:;-~=+*xoO#%@|/\\_^';
+    const levels = 14;
+    const a = document.createElement('canvas');
+    a.width = Math.ceil(chars.length * CW * dpr);
+    a.height = Math.ceil(levels * CH * dpr);
+    const g = a.getContext('2d');
+    g.scale(dpr, dpr);
+    g.font = '600 ' + px + 'px "JetBrains Mono", ui-monospace, monospace';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (let l = 0; l < levels; l++) {
+      g.fillStyle = l === 13 ? 'rgba(245, 251, 255, 0.26)' : l === 12 ? 'rgba(245, 251, 255, 0.95)' : l === 11 ? 'rgba(5, 38, 61, 0.92)' : 'rgba(0, 92, 162, ' + (0.26 + 0.74 * (l / 10)).toFixed(3) + ')';
+      for (let i = 0; i < chars.length; i++) g.fillText(chars[i], i * CW + CW / 2, l * CH + CH / 2 + 0.5);
+    }
+    const idx = {};
+    for (let i = 0; i < chars.length; i++) idx[chars[i]] = i;
+    const at = { canvas: a, idx: idx, dpr: dpr };
+    this.atlases[key] = at;
+    return at;
+  }
+
+  lumCanvas(name, cols, rows, CW, CH) {
+    const S = 2;
+    this.offs = this.offs || {};
+    let o = this.offs[name];
+    if (!o) { o = document.createElement('canvas'); this.offs[name] = o; }
+    if (o.width !== cols * S || o.height !== rows * S) { o.width = cols * S; o.height = rows * S; }
+    const g = o.getContext('2d', { willReadFrequently: true });
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, o.width, o.height);
+    g.setTransform(S / CW, 0, 0, S / CH, 0, 0);
+    return g;
+  }
+
+  blit(ctx, g, cols, rows, CW, CH, px, dpr, opt) {
+    const S = 2, sw = cols * S;
+    const img = g.getImageData(0, 0, cols * S, rows * S).data;
+    const L = new Float32Array(cols * rows);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        let sum = 0;
+        for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+          const k = ((y * S + j) * sw + (x * S + i)) * 4;
+          const a = img[k + 3] / 255;
+          sum += 1 - a * (1 - img[k] / 255);
+        }
+        L[y * cols + x] = sum / (S * S);
+      }
+    }
+    const at = this.atlas(CW, CH, px, dpr);
+    const RAMP = ' .,:;-~=+*xoO#%@';
+    const P = (x, y) => (x < 0 || y < 0 || x >= cols || y >= rows) ? 1 : L[y * cols + x];
+    const sx = CW * at.dpr, sy = CH * at.dpr;
+    const reveal = opt && opt.reveal != null ? opt.reveal : 1;
+    const seed = opt && opt.seed || 0;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        let d = Math.min(1, (1 - L[y * cols + x]) * (opt && opt.gain || 1));
+        if (reveal < 1 && this.hash(x, y, 9) > reveal) continue;
+        if (opt && opt.solid && d > opt.solid) {
+          ctx.fillStyle = 'rgba(0, 84, 150, ' + (0.78 + 0.22 * (d - opt.solid) / (1 - opt.solid)).toFixed(3) + ')';
+          ctx.fillRect(x * CW, y * CH, CW, CH);
+          let r = (1 - d) * 3.2;
+          if (seed && this.hash(x, y, seed) < 0.04) r += 0.35;
+          if (r > 0.12) { const ic = RAMP[Math.max(1, Math.min(6, Math.round(r * 6)))]; ctx.drawImage(at.canvas, at.idx[ic] * sx, 12 * sy, sx, sy, x * CW, y * CH, CW, CH); }
+          else if (opt.texture) { const tc = RAMP[4 + ((this.hash(x, y, 31) * 8) | 0)]; ctx.drawImage(at.canvas, at.idx[tc] * sx, 13 * sy, sx, sy, x * CW, y * CH, CW, CH); }
+          continue;
+        }
+        const gx = (P(x + 1, y - 1) + 2 * P(x + 1, y) + P(x + 1, y + 1)) - (P(x - 1, y - 1) + 2 * P(x - 1, y) + P(x - 1, y + 1));
+        const gy = (P(x - 1, y + 1) + 2 * P(x, y + 1) + P(x + 1, y + 1)) - (P(x - 1, y - 1) + 2 * P(x, y - 1) + P(x + 1, y - 1));
+        const ex = gx / CW, ey = gy / CH;
+        const mag = Math.hypot(gx, gy) / 4;
+        let ch, lvl;
+        if (mag > 0.2 && d > 0.06) {
+          let o = Math.atan2(ey, ex) * 180 / Math.PI + 90;
+          o = ((o % 180) + 180) % 180;
+          ch = o < 22.5 || o >= 157.5 ? '-' : o < 67.5 ? '\\' : o < 112.5 ? '|' : '/';
+          lvl = 11;
+        } else {
+          if (d < 0.035) continue;
+          if (seed && this.hash(x, y, seed) < 0.05) d += 0.08;
+          d = Math.min(1, d);
+          ch = RAMP[Math.max(1, Math.min(RAMP.length - 1, Math.round(d * (RAMP.length - 1))))];
+          lvl = Math.round(Math.min(1, d * 1.05) * 10);
+        }
+        ctx.drawImage(at.canvas, at.idx[ch] * sx, lvl * sy, sx, sy, x * CW, y * CH, CW, CH);
+      }
+    }
+  }
+
+  gray(v) { const c = Math.round(Math.max(0, Math.min(1, v)) * 255); return 'rgb(' + c + ',' + c + ',' + c + ')'; }
+
+  /* ---------- hero sphere ---------- */
+
+  buildMesh() {
+    const nz = (p) => { const l = Math.hypot(p[0], p[1], p[2]); return [p[0] / l, p[1] / l, p[2] / l]; };
+    const t = (1 + Math.sqrt(5)) / 2;
+    const v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(nz);
+    const base = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+    this.nodes = [5, 0, 8, 4, 10, 6].map((i) => v[i].slice());
+    const cache = {};
+    const mid = (a, b) => {
+      const k = a < b ? a + '_' + b : b + '_' + a;
+      if (cache[k] != null) return cache[k];
+      v.push(nz([(v[a][0] + v[b][0]) / 2, (v[a][1] + v[b][1]) / 2, (v[a][2] + v[b][2]) / 2]));
+      cache[k] = v.length - 1;
+      return cache[k];
+    };
+    const faces = [];
+    for (const f of base) {
+      const ab = mid(f[0], f[1]), bc = mid(f[1], f[2]), ca = mid(f[2], f[0]);
+      faces.push([f[0], ab, ca], [f[1], bc, ab], [f[2], ca, bc], [ab, bc, ca]);
+    }
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const vj = v.map((p) => { const r = 0.955 + rnd() * 0.09; return [p[0] * r, p[1] * r, p[2] * r]; });
+    const out = faces.map((f) => {
+      const a = vj[f[0]], b = vj[f[1]], c = vj[f[2]];
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      let n = nz([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
+      const cen = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
+      if (n[0] * cen[0] + n[1] * cen[1] + n[2] * cen[2] < 0) n = [-n[0], -n[1], -n[2]];
+      return { i: f, n: n, j: (rnd() - 0.5) * 0.08 };
+    });
+    return { v: vj, f: out };
+  }
+
+  drawSphere(t, ay, ax, sel, labels, burst) {
+    const e = burst || 0;
+    const c = this.sphereEl;
+    if (!c || !this.mesh) return;
+    const f = this.fit(c);
+    if (!f) return;
+    const ctx = f.ctx, w = f.w, h = f.h;
+    const CW = 7, CH = 11, px = 10;
+    const cols = Math.floor(w / CW), rows = Math.floor(h / CH);
+    const g = this.lumCanvas('sphere', cols, rows, CW, CH);
+    const cx = w / 2, cy = h / 2, R = Math.min(w * 0.36, h * 0.4);
+    const ca = Math.cos(ay), sa = Math.sin(ay), cb = Math.cos(ax), sb = Math.sin(ax);
+    const rot = (p) => {
+      const x1 = p[0] * ca + p[2] * sa, z1 = -p[0] * sa + p[2] * ca;
+      return [x1, p[1] * cb - z1 * sb, p[1] * sb + z1 * cb];
+    };
+    const L = [-0.45, 0.6, 0.66], ll = Math.hypot(L[0], L[1], L[2]);
+    const P = this.mesh.v.map(rot);
+    const faces = [];
+    for (const fc of this.mesh.f) {
+      const n = rot(fc.n);
+      if (n[2] <= (e > 0 ? -0.35 : 0)) continue;
+      const k = e * (0.9 + (fc.j + 0.04) * 14);
+      const off = (p) => [p[0] + n[0] * k, p[1] + n[1] * k, p[2] + n[2] * k];
+      const a = off(P[fc.i[0]]), b = off(P[fc.i[1]]), d = off(P[fc.i[2]]);
+      faces.push({ a: a, b: b, d: d, n: n, z: a[2] + b[2] + d[2], j: fc.j });
+    }
+    faces.sort((p, q) => p.z - q.z);
+    for (const fa of faces) {
+      const lam = Math.max(0, (fa.n[0] * L[0] + fa.n[1] * L[1] + fa.n[2] * L[2]) / ll);
+      g.fillStyle = this.gray(0.1 + 0.84 * lam + fa.j + (fa.n[2] < 0 ? 0.3 : 0));
+      g.strokeStyle = g.fillStyle;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(cx + fa.a[0] * R, cy - fa.a[1] * R);
+      g.lineTo(cx + fa.b[0] * R, cy - fa.b[1] * R);
+      g.lineTo(cx + fa.d[0] * R, cy - fa.d[1] * R);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    ctx.clearRect(0, 0, w, h);
+    const ring = [], N = 160, tilt = 1.2, roll = -0.34;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + t * 0.15;
+      const x = Math.cos(a) * 1.42, z = Math.sin(a) * 1.42;
+      const y1 = -z * Math.sin(tilt), z1 = z * Math.cos(tilt);
+      ring.push([x * Math.cos(roll) - y1 * Math.sin(roll), x * Math.sin(roll) + y1 * Math.cos(roll), z1]);
+    }
+    const at = this.atlas(CW, CH, px, f.dpr);
+    const dot = (p, lvl) => ctx.drawImage(at.canvas, at.idx['.'] * CW * at.dpr, lvl * CH * at.dpr, CW * at.dpr, CH * at.dpr, cx + p[0] * R - CW / 2, cy - p[1] * R - CH / 2, CW, CH);
+    if (e < 0.2) ring.forEach((p, i) => { if (p[2] < 0 && i % 2 === 0) dot(p, 3); });
+    this.blit(ctx, g, cols, rows, CW, CH, px, f.dpr, { seed: Math.floor(t * 10) });
+    if (e < 0.2) ring.forEach((p, i) => { if (p[2] >= 0 && i % 2 === 0) dot(p, 9); });
+    for (let i = 0; i < this.nodes.length && e < 0.05; i++) {
+      const p = rot(this.nodes[i]);
+      if (p[2] < 0.12) continue;
+      const x = cx + p[0] * R * 1.03, y = cy - p[1] * R * 1.03;
+      const on = i === sel;
+      ctx.globalAlpha = Math.min(1, (p[2] - 0.12) / 0.3);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3 + i);
+      if (on) {
+        ctx.beginPath(); ctx.arc(x, y, 13 + 4 * pulse, 0, 6.2832); ctx.fillStyle = 'rgba(14, 150, 249, 0.18)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.2832); ctx.fillStyle = '#0e96f9'; ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, 6.2832); ctx.fillStyle = '#0069b4'; ctx.fill();
+      }
+      const label = labels && labels[i];
+      if (label) {
+        ctx.font = (on ? '600 16px' : '500 14px') + ' Archivo, system-ui, sans-serif';
+        ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(label).width;
+        const lx = x < cx ? x - 22 - tw : x + 22;
+        ctx.fillStyle = 'rgba(245, 251, 255, 0.92)';
+        ctx.fillRect(lx - 8, y - 13, tw + 16, 26);
+        if (on) { ctx.fillStyle = 'rgba(14, 150, 249, 0.30)'; ctx.fillRect(lx - 8, y - 1, tw + 16, 11); }
+        ctx.fillStyle = on ? '#05263d' : '#345c79';
+        ctx.fillText(label, lx, y);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- interest icon (scroll-driven) ---------- */
+
+  animChapters(on, vh) {
+    const W = this.chW || [], N = this.chN || [], P = this.chP || [], B = this.chB || [];
+    const sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    for (let i = 0; i < W.length; i++) {
+      const wr = W[i];
+      if (!wr) continue;
+      const n = N[i], p = P[i], b = B[i];
+      if (!on) {
+        (this.chA = this.chA || [])[i] = 1;
+        if (this.chAnimOn) [n, p, b].forEach((el) => { if (el) { el.style.opacity = ''; el.style.transform = ''; el.style.clipPath = ''; } });
+        continue;
+      }
+      const r = wr.getBoundingClientRect();
+      const enter = Math.max(0, Math.min(1, 1 - r.top / vh));
+      const pin = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh)));
+      const T = enter + pin;
+      const side = i % 2 === 0 ? 1 : -1;
+      const a = sm(0.35, 0.9, T), c = sm(0.7, 1.3, T), d = sm(1.0, 1.45, T), out = sm(1.75, 2, T);
+      (this.chA = this.chA || [])[i] = a;
+      if (n) {
+        n.style.opacity = String((a * (1 - out * 0.8)).toFixed(3));
+        n.style.transform = 'translateY(' + ((1 - a) * 70).toFixed(1) + 'px) scale(' + (0.82 + 0.18 * a).toFixed(3) + ')';
+      }
+      if (p) {
+        const ins = ((1 - c) * 30).toFixed(2);
+        p.style.clipPath = 'inset(' + ins + '% ' + ins + '% ' + ins + '% ' + ins + '% round 28px)';
+        p.style.transform = 'scale(' + (1.14 - 0.14 * c - 0.05 * out).toFixed(3) + ')';
+        p.style.opacity = String((1 - out * 0.6).toFixed(3));
+      }
+      if (b) {
+        b.style.opacity = String((d * (1 - out * 0.8)).toFixed(3));
+        b.style.transform = 'translateX(' + ((1 - d) * 90 * side).toFixed(1) + 'px)';
+      }
+    }
+    this.chAnimOn = on;
+  }
+
+  /* ---------- Belo Horizonte footer ---------- */
+
+  drawMC(g, w, h, t) {
+    const G = (v) => this.gray(v);
+    const INK = G(0.08);
+    const X = (f) => f * w, Y = (f) => f * h, S = h / 560;
+    const ground = Y(0.9);
+    g.lineCap = 'butt';
+    g.lineJoin = 'miter';
+    const cloud = (x, y, s) => {
+      g.fillStyle = G(0.6);
+      g.fillRect(x, y, 220 * s, 10 * s);
+      g.fillRect(x + 40 * s, y - 10 * s, 130 * s, 10 * s);
+      g.fillRect(x + 70 * s, y - 20 * s, 60 * s, 10 * s);
+    };
+    const drift = (x0, sp) => ((x0 + t * sp) % (w + 600)) - 300;
+    cloud(drift(X(0.06), 6), Y(0.2), S * 0.9);
+    cloud(drift(X(0.78), 4), Y(0.32), S * 0.6);
+    g.strokeStyle = INK; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let k = 0; k < 7; k++) {
+      const sp = 22 + 14 * this.hash(k, 7, 2);
+      const bx = ((this.hash(k, 1, 2) * (w + 300) + t * sp) % (w + 300)) - 150;
+      const by = Y(0.06 + 0.2 * this.hash(k, 2, 2)) + Math.sin(t * 0.8 + k) * 10 * S;
+      const s = (1.5 + 0.9 * this.hash(k, 3, 2)) * S;
+      const flap = Math.sin(t * (7 + k % 3) + k * 1.7);
+      g.lineWidth = 2.6 * s;
+      g.beginPath();
+      g.moveTo(bx - 16 * s, by - 6 * s * flap);
+      g.quadraticCurveTo(bx - 7 * s, by - 9 * s * flap - 3 * s, bx, by + 2 * s);
+      g.quadraticCurveTo(bx + 7 * s, by - 9 * s * flap - 3 * s, bx + 16 * s, by - 6 * s * flap);
+      g.stroke();
+    }
+    g.lineCap = 'butt'; g.lineJoin = 'miter';
+    const L = 15 * S;
+    const beam = (x1, y1, x2, y2, lw) => { g.strokeStyle = INK; g.lineWidth = lw; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+    const tower = (bx, tx, ty, dir) => {
+      beam(bx, ground, tx, ty, L);
+      const fw = 120 * S, fx = tx + dir * fw * 0.42;
+      beam(tx - L * 0.4 * dir, ty, tx + dir * fw, ty + 6 * S * dir, L * 0.8);
+      const ax = fx, ay = ty - 70 * S;
+      beam(tx, ty, ax, ay, L * 0.7);
+      beam(tx + dir * fw, ty + 6 * S * dir, ax, ay, L * 0.7);
+      beam(ax, ay + 4, ax, ay - 44 * S, 5 * S);
+      g.strokeStyle = INK; g.lineWidth = L * 0.5;
+      g.beginPath(); g.moveTo(fx - 28 * S, ty + 10 * S); g.lineTo(fx + 28 * S, ty + 10 * S); g.lineTo(fx + 2 * S, ty + 52 * S); g.closePath(); g.stroke();
+    };
+    tower(X(0.32), X(0.345), Y(0.34), 1);
+    tower(X(0.665), X(0.65), Y(0.46), 1);
+    const x0 = X(0.415), x1 = X(0.6), xs = Y(0.54), px = X(0.5075), py = Y(0.4);
+    g.strokeStyle = INK; g.lineWidth = 15 * S;
+    g.beginPath(); g.moveTo(x0, ground); g.lineTo(x0, xs); g.lineTo(px, py); g.lineTo(x1, xs); g.lineTo(x1, ground); g.stroke();
+    g.fillStyle = INK;
+    g.fillRect(px - 4 * S, py - 60 * S, 8 * S, 60 * S);
+    g.fillRect(px - 20 * S, py - 44 * S, 40 * S, 8 * S);
+    g.strokeStyle = INK; g.lineWidth = 11 * S;
+    g.strokeRect(X(0.475), Y(0.7), X(0.065), ground - Y(0.7));
+    g.fillStyle = INK;
+    g.fillRect(X(0.22), ground, X(0.56), 5 * S);
+    const steps = [[0.25, 0.75, 0.93, 4], [0.28, 0.72, 0.96, 4], [0.31, 0.69, 0.99, 4]];
+    for (const st of steps) g.fillRect(X(st[0]), Y(st[2]), X(st[1] - st[0]), st[3] * S);
+  }
+
+  drawNumbers(now, t, vh) {
+    const N = this.chN || [];
+    this.numLast = this.numLast || [];
+    for (let i = 0; i < N.length; i++) {
+      const c = N[i];
+      if (!c || !this.visible(c, vh)) continue;
+      if (now - (this.numLast[i] || -1) < 80) continue;
+      this.numLast[i] = now;
+      const f = this.fit(c);
+      if (!f) continue;
+      const ctx = f.ctx, w = f.w, h = f.h;
+      const CW = 7, CH = 11, px = 10;
+      const cols = Math.floor(w / CW), rows = Math.floor(h / CH);
+      const g = this.lumCanvas('num' + i, cols, rows, CW, CH);
+      g.strokeStyle = this.gray(0.78);
+      g.lineWidth = 1.5;
+      for (let y = 8; y < h; y += 9) { g.beginPath(); g.moveTo(0, y); g.lineTo(w * 0.92, y); g.stroke(); }
+      g.font = '700 ' + Math.round(h * 0.98) + 'px Archivo, system-ui, sans-serif';
+      g.textBaseline = 'alphabetic';
+      g.textAlign = 'left';
+      g.fillStyle = this.gray(0.08);
+      g.fillText('0' + (i + 1), 6, h * 0.86);
+      const rev = (this.chA && this.chA[i] != null) ? this.chA[i] : 1;
+      ctx.clearRect(0, 0, w, h);
+      this.blit(ctx, g, cols, rows, CW, CH, px, f.dpr, { seed: Math.floor(t * 8), reveal: Math.min(1, rev * 1.15), solid: 0.8 });
+    }
+  }
+
+  drawScene(t, vh) {
+    const c = this.sceneEl;
+    const f = this.fit(c);
+    if (!f) return;
+    const ctx = f.ctx, w = f.w, h = f.h;
+    const CW = 7, CH = 11, px = 10;
+    const cols = Math.floor(w / CW), rows = Math.floor(h / CH);
+    const g = this.lumCanvas('scene', cols, rows, CW, CH);
+    this.drawMC(g, w, h, t);
+    let reveal = 1;
+    const s = this.state || {};
+    if (s.scrollable) {
+      const r = c.getBoundingClientRect();
+      reveal = Math.max(0, Math.min(1, (vh - r.top) / (r.height * 0.9)));
+    }
+    ctx.clearRect(0, 0, w, h);
+    this.blit(ctx, g, cols, rows, CW, CH, px, f.dpr, { seed: Math.floor(t * 6), reveal: reveal, gain: 1.1 });
+  }
+
+  /* ---------- intro ---------- */
+
+  drawIntro(ms) {
+    const c = this.introEl;
+    const f = this.fit(c);
+    if (!f) return;
+    const ctx = f.ctx, w = f.w, h = f.h;
+    const CW = 12, CH = 18, px = 13;
+    const cols = Math.ceil(w / CW), rows = Math.ceil(h / CH);
+    const p = Math.min(1, ms / 2600);
+    const q = Math.max(0, (p - 0.36) / 0.64);
+    const reveal = (q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2) * 1.2 - 0.1;
+    const at = this.atlas(CW, CH, px, f.dpr);
+    const CH_ = ' .,:;-~=+*xoO#%@|/\\_^';
+    ctx.clearRect(0, 0, w, h);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const th = 0.8 * this.hash(x, y, 1) + 0.2 * (1 - y / rows);
+        if (th < reveal) continue;
+        ctx.fillStyle = '#f5fbff';
+        ctx.fillRect(x * CW, y * CH, CW + 1, CH + 1);
+        const sp = 900 + this.hash(x, 0, 2) * 1400;
+        const head = ((this.hash(x, 0, 3) + ms / sp) % 1) * rows * 1.5;
+        const dist = head - y;
+        let a = 0;
+        if (dist >= 0 && dist < 10) a = 1 - dist / 10;
+        if (th - reveal < 0.08) a = Math.max(a, 0.85);
+        if (a < 0.1) continue;
+        const ch = CH_[1 + ((Math.random() * (CH_.length - 1)) | 0)];
+        ctx.drawImage(at.canvas, at.idx[ch] * CW * at.dpr, Math.round(a * 10) * CH * at.dpr, CW * at.dpr, CH * at.dpr, x * CW, y * CH, CW, CH);
+      }
+    }
+    if (p < 0.4) {
+      const label = 'CARREGANDO  ' + String(Math.round(p / 0.4 * 100)).padStart(3, '0') + '%';
+      ctx.font = '600 14px "JetBrains Mono", ui-monospace, monospace';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = '#f5fbff';
+      ctx.fillRect(w / 2 - tw / 2 - 24, h / 2 - 26, tw + 48, 52);
+      ctx.fillStyle = 'rgba(14, 150, 249, 0.30)';
+      ctx.fillRect(w / 2 - tw / 2 - 10, h / 2, tw + 20, 10);
+      ctx.fillStyle = '#05263d';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, w / 2 - tw / 2, h / 2 + 1);
+    }
+  }
+
+  /* ---------- template values ---------- */
+
+  renderVals() {
+    const s = this.state || {};
+    const intro = (this.props.abertura ?? true);
+    const phase = s.phase ?? (intro ? 'intro' : 'done');
+    const anim = !!s.scrollable;
+    const seen = s.seen || {};
+    const rv = (k) => (anim && !seen[k]) ? { o: 0, y: 48 } : { o: 1, y: 0 };
+    const v = {
+      setSphere: (el) => { this.sphereEl = el; },
+      setScene: (el) => { this.sceneEl = el; },
+      setIntro: (el) => { this.introEl = el; },
+      setHero: (el) => { this.heroEl = el; },
+      setHeroText: (el) => { this.heroText = el; },
+      secSobre: (el) => { (this.secs = this.secs || {}).sobre = el; },
+      secInt: (el) => { (this.secs = this.secs || {}).int = el; },
+      secProj: (el) => { (this.secs = this.secs || {}).proj = el; },
+      secCont: (el) => { (this.secs = this.secs || {}).cont = el; },
+      secFoot: (el) => { (this.secs = this.secs || {}).foot = el; },
+      introVisible: phase !== 'done',
+      rv: { sobre: rv('sobre'), int: rv('int'), proj: rv('proj'), cont: rv('cont'), foot: rv('foot') },
+      markCont: (anim && !seen.cont) ? '0% 100%' : '100% 100%'
+    };
+    for (let i = 0; i < 5; i++) {
+      v['setW' + i] = (el) => { (this.chW = this.chW || [])[i] = el; };
+      v['setN' + i] = (el) => { (this.chN = this.chN || [])[i] = el; };
+      v['setP' + i] = (el) => { (this.chP = this.chP || [])[i] = el; };
+      v['setB' + i] = (el) => { (this.chB = this.chB || [])[i] = el; };
+    }
+    const vhp = s.vh || 900;
+    v.chH = anim ? Math.round(vhp * 2.1) + 'px' : 'auto';
+    v.inH = anim ? vhp + 'px' : 'auto';
+    v.heroH = anim ? Math.round(vhp * 2.4) + 'px' : 'auto';
+    v.heroIn = anim ? vhp + 'px' : 'auto';
+    v.sphH = anim ? 'auto' : '640px';
+    v.sphFlex = anim ? '1 1 0px' : '0 0 auto';
+    return v;
+  }
+}
+</script>
+</body>
+</html>
