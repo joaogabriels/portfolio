@@ -14,7 +14,8 @@ export function Intro() {
     let raf = 0;
     void import("@/lib/ascii/intro").then(({ drawIntro, INTRO_MS }) => {
       if (cancelled) return;
-      const start = performance.now();
+      // Contado desde que a cobertura apareceu, e não da hidratação, para o fim não ser cortado.
+      const start = performance.now() - Number(canvas.getAnimations()[0]?.currentTime ?? 0);
       let last = -Infinity;
       const loop = (now: number) => {
         const ms = Math.max(0, now - start);

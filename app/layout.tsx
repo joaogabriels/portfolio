@@ -17,8 +17,9 @@ export const metadata: Metadata = {
   description: "Desenvolvedor de software",
 };
 
-// Decide antes da pintura se há abertura; qualquer entrada a encerra, mesmo antes da hidratação.
-const introScript = `try {
+// Antes da pintura: liga o layout preso à rolagem e decide se há abertura; qualquer entrada a encerra, mesmo antes da hidratação.
+const headScript = `try {
+  document.documentElement.classList.add("motion");
   if (location.pathname === "/" && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let seen;
     try {
@@ -28,7 +29,7 @@ const introScript = `try {
     if (!seen) {
       const root = document.documentElement;
       root.classList.add("intro");
-      for (const type of ["keydown", "pointerdown", "wheel", "touchmove"]) {
+      for (const type of ["keydown", "pointerdown", "wheel", "touchmove", "scroll"]) {
         addEventListener(type, () => root.classList.remove("intro"), { capture: true, once: true, passive: true });
       }
     }
@@ -45,11 +46,11 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${archivo.variable} ${jetBrainsMono.variable} motion-safe:scroll-smooth`}
       data-scroll-behavior="smooth"
-      // O script abaixo acrescenta a classe "intro" antes de o React hidratar.
+      // O script abaixo acrescenta classes antes de o React hidratar.
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body className="font-sans">
         {children}

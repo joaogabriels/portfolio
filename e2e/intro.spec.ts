@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { projects, site } from "../content/site.ts";
+
 const cover = (page: Page) => page.locator("canvas[data-intro]");
 const intro = /(^|\s)intro(\s|$)/;
 // A cobertura dura no máximo 3,5 s (conferido no CSS); o resto é folga para máquina carregada.
@@ -37,6 +39,7 @@ const inputs: Record<string, (page: Page) => Promise<unknown>> = {
   clique: (page) => page.mouse.click(5, 300),
   rolagem: (page) => page.mouse.wheel(0, 200),
   toque: (page) => page.evaluate(() => dispatchEvent(new Event("touchmove"))),
+  "barra de rolagem": (page) => page.evaluate(() => scrollTo({ top: 200, behavior: "instant" })),
 };
 
 for (const [name, input] of Object.entries(inputs)) {
@@ -56,15 +59,68 @@ for (const path of ["/#projetos", "/projetos/marketplace-veterinario"]) {
   });
 }
 
-test("navegação no cliente até a home não dispara a abertura", async ({ page }) => {
-  await page.goto("/projetos/marketplace-veterinario", { waitUntil: "networkidle" });
-  // push antes de o roteador ficar pronto é ignorado, por isso repete.
-  await expect(async () => {
-    await page.evaluate(() => (window as unknown as { next: { router: { push(path: string): void } } }).next.router.push("/"));
-    await expect(page.locator("#contato")).toBeAttached({ timeout: 1000 });
-  }).toPass();
+test("ir da home a um projeto e voltar não repete a abertura", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.keyboard.press("Shift");
+  await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true));
+
+  await page.locator(`a[href='/projetos/${projects[0].slug}']`).click();
+  await expect(page.locator("h1")).toHaveText(`${projects[0].title}.`);
+  await page.getByRole("banner").getByRole("link", { name: site.name }).click();
+  await expect(page.locator("h1")).toContainText(site.name);
+  await expect(page.locator("[data-hero]")).toBeAttached();
+
+  // Navegação no cliente: o documento é o mesmo.
+  expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
   await expect(cover(page)).toBeHidden();
   await expect(page.locator("html")).not.toHaveClass(intro);
+});
+
+// Os dois testes abaixo param o relógio da cobertura, para não depender da velocidade da máquina.
+const coverAt = (page: Page, ms: number) =>
+  cover(page).evaluate((c, at) => {
+    const animation = c.getAnimations()[0];
+    animation.pause();
+    animation.currentTime = at;
+  }, ms);
+
+async function holdScripts(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  return () => release();
+}
+
+test("desenha a chuva de caracteres durante a abertura", async ({ page }) => {
+  await page.addInitScript(() => {
+    const look = () => {
+      const c = document.querySelector<HTMLCanvasElement>("canvas[data-intro]");
+      if (c && document.documentElement.classList.contains("intro") && c.style.background === "transparent") {
+        const lit = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean);
+        if (lit) return void ((window as unknown as { rained: boolean }).rained = true);
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  const release = await holdScripts(page);
+  await open(page);
+  await coverAt(page, 0);
+  release();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { rained?: boolean }).rained)).toBe(true);
+});
+
+test("hidratação atrasada conta o tempo desde o início da cobertura", async ({ page }) => {
+  const release = await holdScripts(page);
+  await open(page);
+  await coverAt(page, 3000); // passada da duração da chuva
+  release();
+  await expect(page.locator("html")).not.toHaveClass(intro);
+  // Sem desenhar nada: contando da hidratação, a chuva ainda começaria.
+  expect(await cover(page).evaluate((c: HTMLCanvasElement) => c.style.background)).toBe("");
 });
 
 test.describe("movimento reduzido", () => {

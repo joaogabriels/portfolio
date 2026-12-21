@@ -1,0 +1,169 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+import { chapters } from "../content/site.ts";
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
+});
+
+const ready = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 15_000 });
+const sphere = (page: Page) => page.locator("[data-hero] canvas");
+
+async function open(page: Page, path = "/") {
+  await page.goto(path);
+  await ready(page);
+}
+
+/** Rola até `fraction` do trecho preso do elemento. */
+const scrollWithin = (target: Locator, fraction: number) =>
+  target.evaluate((el, k) => {
+    const top = el.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + (el.clientHeight - innerHeight) * k, behavior: "instant" });
+  }, fraction);
+
+const drawn = (canvas: Locator) =>
+  canvas.evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean));
+
+async function expectStatic(page: Page) {
+  for (const part of ["[data-chapter-panel]", "[data-chapter-body]", "[data-chapter] [data-ascii='numeral']"]) {
+    const all = await page.locator(part).all();
+    expect(all).toHaveLength(chapters.length);
+    for (const item of all) {
+      await expect(item).toHaveCSS("opacity", "1");
+      await expect(item).toHaveCSS("transform", "none");
+      await expect(item).toHaveCSS("clip-path", "none");
+    }
+  }
+  for (const item of await page.locator("[data-reveal]").all()) await expect(item).toHaveCSS("opacity", "1");
+  for (const item of await page.locator("[data-chapter] > div").all()) await expect(item).toHaveCSS("position", "static");
+}
+
+test("rolar até a metade do topo muda a esfera, mesmo pausada", async ({ page }) => {
+  await open(page);
+  await expect.poll(() => drawn(sphere(page))).toBe(true);
+  await page.evaluate(() => {
+    document.documentElement.dataset.motion = "paused";
+    document.dispatchEvent(new Event("motionchange"));
+  });
+  const before = await sphere(page).evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+  await scrollWithin(page.locator("[data-hero]"), 0.5);
+  await expect.poll(() => sphere(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before);
+  await expect(sphere(page)).not.toHaveCSS("transform", "none");
+  await expect(page.locator("[data-hero-text]")).toHaveCSS("opacity", "0");
+});
+
+test("o topo já nasce com o tamanho final da esfera", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js*", (route) => route.abort());
+  await page.goto("/");
+  const height = () => sphere(page).evaluate((c) => c.clientHeight);
+  const first = await height();
+  expect(first).toBeGreaterThan(200);
+  expect(first).toBeLessThan(500);
+
+  await page.unrouteAll();
+  await open(page);
+  expect(await height()).toBe(first);
+});
+
+test("o quinto capítulo está visível ao chegar nele", async ({ page }) => {
+  await open(page);
+  const last = page.locator("[data-chapter]").nth(4);
+  await expect(last.locator("[data-chapter-body]")).toHaveCSS("opacity", "0");
+
+  await scrollWithin(last, 0.45);
+  await expect(last.locator("[data-chapter-body]")).toHaveCSS("opacity", "1");
+  await expect(last.locator("[data-chapter-panel]")).toHaveCSS("opacity", "1");
+  await expect(last.getByRole("heading", { level: 3 })).toBeInViewport();
+});
+
+test("o que já está na tela quando o GSAP chega não é escondido", async ({ page }) => {
+  // Segura a carga do GSAP até a página já estar rolada.
+  await page.addInitScript(() => {
+    window.requestIdleCallback = (callback) => {
+      addEventListener("go", () => callback({ didTimeout: false, timeRemaining: () => 1 }), { once: true });
+      return 1;
+    };
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const first = page.locator("[data-chapter]").first();
+  await first.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: "instant" }));
+  await page.evaluate(() => dispatchEvent(new Event("go")));
+  await ready(page);
+  await expect(first.locator("[data-chapter-body]")).toHaveCSS("opacity", "1");
+  await expect(first.locator("[data-chapter-panel]")).toHaveCSS("clip-path", "none");
+});
+
+test("seções abaixo da tela entram ao rolar", async ({ page }) => {
+  await open(page);
+  const contact = page.locator("#contato [data-reveal]");
+  await expect(contact).toHaveCSS("opacity", "0");
+  await contact.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  await expect(contact).toHaveCSS("opacity", "1");
+});
+
+for (const id of ["trajetoria", "projetos", "contato"]) {
+  test(`/#${id} chega no lugar certo`, async ({ page }) => {
+    await open(page, `/#${id}`);
+    await expect.poll(() => page.locator(`#${id}`).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))).toBeLessThan(2);
+    await expect(page.locator(`#${id} [data-reveal]`)).toHaveCSS("opacity", "1");
+  });
+}
+
+test("os links internos chegam no lugar certo", async ({ page }) => {
+  await open(page);
+  const top = (id: string) => page.locator(`#${id}`).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)));
+  await page.getByRole("link", { name: "Ver projetos" }).click();
+  await expect.poll(() => top("projetos"), { timeout: 10_000 }).toBeLessThan(2);
+  await page.getByRole("banner").getByRole("link", { name: "Vamos conversar" }).evaluate((a: HTMLAnchorElement) => a.click());
+  await expect.poll(() => top("contato"), { timeout: 10_000 }).toBeLessThan(2);
+});
+
+test("foco em área apagada a traz de volta", async ({ page }) => {
+  await open(page);
+  await scrollWithin(page.locator("[data-hero]"), 0.5);
+  const text = page.locator("[data-hero-text]");
+  await expect(text).toHaveCSS("opacity", "0");
+  await page.getByRole("link", { name: "Ver projetos" }).focus();
+  await expect(text).toHaveCSS("opacity", "1");
+  await expect(page.getByRole("link", { name: "Ver projetos" })).toBeInViewport();
+
+  const contact = page.locator("#contato [data-reveal]");
+  await contact.locator("a").evaluate((a: HTMLAnchorElement) => a.focus({ preventScroll: true }));
+  await expect(contact).toHaveCSS("opacity", "1");
+});
+
+test("o marca-texto do nome varre logo quando não há abertura", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("h1 mark")).toHaveCSS("animation-delay", "0s");
+  await expect(page.locator("h1 mark")).toHaveCSS("animation-duration", "1.1s");
+});
+
+test("de 1440 para 390 px nenhum capítulo fica escondido ou preso", async ({ page }) => {
+  await open(page);
+  await scrollWithin(page.locator("[data-chapter]").nth(1), 0.1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectStatic(page);
+});
+
+test.describe("movimento reduzido", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("tudo visível sem rolar", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expectStatic(page);
+    await expect(page.locator("h1 mark")).toHaveCSS("animation-name", "none");
+  });
+});
+
+test.describe("sem JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("nada fica preso nem escondido", async ({ page }) => {
+    await page.goto("/");
+    await expectStatic(page);
+    await expect(page.locator("[data-hero] > div")).toHaveCSS("position", "static");
+  });
+});

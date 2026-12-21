@@ -46,7 +46,9 @@ export function AsciiCanvas({ label, className, ...props }: Props) {
               ? import("@/lib/ascii/diagrams").then((m) => m.createDiagram(props.id))
               : import("@/lib/ascii/monument").then((m) => m.createMonument()),
       ]);
-      if (!cancelled && canvas) handle = mount(canvas, piece);
+      if (cancelled || !canvas) return;
+      handle = mount(canvas, piece);
+      document.dispatchEvent(new Event("asciimount"));
     };
     // Sem o chunk o canvas fica vazio; o conteúdo não depende dele.
     load().catch(() => {});
