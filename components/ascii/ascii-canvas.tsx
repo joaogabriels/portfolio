@@ -17,8 +17,22 @@ export function AsciiCanvas({ label, className, ...props }: Props) {
     const canvas = ref.current;
     let cancelled = false;
     let handle: { destroy(): void } | undefined;
+    let cover: MutationObserver | undefined;
+    // Sob a abertura a esfera não se vê, e desenhá-la disputaria a thread com ela.
+    const uncovered = () =>
+      new Promise<void>((resolve) => {
+        const root = document.documentElement;
+        if (!root.classList.contains("intro")) return resolve();
+        cover = new MutationObserver(() => {
+          if (root.classList.contains("intro")) return;
+          cover?.disconnect();
+          resolve();
+        });
+        cover.observe(root, { attributeFilter: ["class"] });
+      });
     const load = async () => {
       const props = JSON.parse(spec) as Props;
+      if (props.piece === "sphere") await uncovered();
       const [{ mount }, piece] = await Promise.all([
         import("@/lib/ascii/engine"),
         props.piece === "sphere"
@@ -29,9 +43,11 @@ export function AsciiCanvas({ label, className, ...props }: Props) {
       ]);
       if (!cancelled && canvas) handle = mount(canvas, piece);
     };
-    void load();
+    // Sem o chunk o canvas fica vazio; o conteúdo não depende dele.
+    load().catch(() => {});
     return () => {
       cancelled = true;
+      cover?.disconnect();
       handle?.destroy();
     };
   }, [spec]);

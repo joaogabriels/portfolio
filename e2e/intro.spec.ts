@@ -96,3 +96,15 @@ test("some normalmente com sessionStorage indisponível", async ({ page }) => {
   await expect(cover(page)).toBeVisible();
   await expect(cover(page)).toBeHidden(gone);
 });
+
+test("a esfera só é desenhada depois que a abertura sai", async ({ page }) => {
+  await open(page);
+  await page.waitForLoadState("load");
+  const drawn = () =>
+    page
+      .locator("[data-ascii='sphere'] canvas")
+      .evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean));
+  if (await page.locator("html.intro").count()) expect(await drawn()).toBe(false);
+  await page.keyboard.press("Shift");
+  await expect.poll(drawn).toBe(true);
+});

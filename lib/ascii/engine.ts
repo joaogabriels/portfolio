@@ -103,6 +103,17 @@ export function atlas(cw: number, ch: number, px: number, dpr: number): Atlas {
 
 const S = 2; // superamostragem
 
+let fonts: Promise<void> | undefined;
+
+// Uma vez por página. fonts.ready não basta: nenhum texto do DOM pede a mono, então ela é carregada aqui.
+const loadFonts = () =>
+  (fonts ??= Promise.all([`600 ${PX}px ${mono()}`, `600 14px ${sans()}`, `700 14px ${sans()}`].map((font) => document.fonts.load(font)))
+    .then(() => document.fonts.ready)
+    .then(() => atlases.clear()));
+
+// Segundos a somar no quadro; o teto evita salto depois de uma aba travada, e prev 0 é retomada.
+export const elapsed = (prev: number, now: number) => (prev ? Math.min(100, now - prev) / 1000 : 0);
+
 function blit(
   ctx: CanvasRenderingContext2D,
   g: CanvasRenderingContext2D,
@@ -170,6 +181,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let progress = piece.progress ?? 0;
   let t = 0; // parado quando pausado
+  let prev = 0;
   let raf = 0;
   let last = -Infinity;
   let inView = false;
@@ -198,9 +210,10 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
 
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
+    t += elapsed(prev, now);
+    prev = now;
     if (now - last < 1000 / piece.fps) return;
     last = now;
-    t = now / 1000;
     render();
   };
 
@@ -211,6 +224,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
     } else {
       cancelAnimationFrame(raf);
       raf = 0;
+      prev = 0;
       render();
     }
   };
@@ -229,20 +243,17 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
   document.addEventListener("motionchange", sync);
   reduce.addEventListener("change", sync);
 
-  // fonts.ready não basta: nenhum texto do DOM pede a mono, então ela é carregada aqui.
-  Promise.all([`600 ${PX}px ${mono()}`, `600 14px ${sans()}`, `700 14px ${sans()}`].map((font) => document.fonts.load(font)))
-    .then(() => document.fonts.ready)
+  loadFonts()
     .then(() => {
-      if (!alive) return;
-      atlases.clear();
-      render();
+      if (alive) render();
     })
     .catch(() => {});
 
   const handle: Handle = {
     setProgress(p) {
+      if (p === progress) return;
       progress = p;
-      if (!raf) render();
+      if (!raf && inView) render();
     },
     destroy() {
       alive = false;

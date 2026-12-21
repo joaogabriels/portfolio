@@ -17,7 +17,6 @@ export function MotionToggle({ className }: Readonly<{ className?: string }>) {
   return (
     <button
       type="button"
-      aria-pressed={paused ?? false}
       onClick={() => {
         document.documentElement.dataset.motion = paused ? "running" : "paused";
         document.dispatchEvent(new Event("motionchange"));

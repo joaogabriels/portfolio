@@ -57,12 +57,16 @@ test.describe("desenhos ASCII", () => {
     await canvas.scrollIntoViewIfNeeded();
     const pixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
 
+    await page.evaluate(() => document.fonts.ready);
+    await expect
+      .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean)))
+      .toBe(true);
     const first = await pixels();
     await expect.poll(pixels).not.toBe(first);
 
     await page.getByRole("button", { name: "Pausar animações" }).first().click();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
-    await expect(page.getByRole("button", { name: "Retomar animações", pressed: true })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Retomar animações" })).toHaveCount(2);
 
     const paused = await pixels();
     await page.waitForTimeout(500);

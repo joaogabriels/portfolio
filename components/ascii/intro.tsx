@@ -30,7 +30,7 @@ export function Intro() {
         canvas.style.background = "transparent";
       };
       raf = requestAnimationFrame(loop);
-    });
+    }).catch(() => root.classList.remove("intro"));
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
