@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@source not "../docs";
+
 @theme inline {
   --color-ground: #f5fbff;
   --color-ink: #05263d;
@@ -16,6 +18,7 @@
   body {
     background: var(--color-ground);
     color: var(--color-ink);
+    line-height: normal;
   }
 
   a:focus-visible,
@@ -23,4 +26,35 @@
     outline: 2px solid var(--color-deep);
     outline-offset: 3px;
   }
+}
+
+@utility page-glow {
+  background-image: radial-gradient(
+    ellipse 1700px 1300px at 50% 0%,
+    rgb(14 150 249 / 0.34) 0%,
+    rgb(14 150 249 / 0.332) 10%,
+    rgb(14 150 249 / 0.308) 20%,
+    rgb(14 150 249 / 0.27) 30%,
+    rgb(14 150 249 / 0.223) 40%,
+    rgb(14 150 249 / 0.17) 50%,
+    rgb(14 150 249 / 0.117) 60%,
+    rgb(14 150 249 / 0.07) 70%,
+    rgb(14 150 249 / 0.032) 80%,
+    rgb(14 150 249 / 0.008) 90%,
+    rgb(14 150 249 / 0) 100%
+  );
+}
+
+@utility mark {
+  margin: 0 -0.06em;
+  padding: 0 0.12em;
+  color: inherit;
+  background: linear-gradient(
+      180deg,
+      transparent 58%,
+      rgb(14 150 249 / 0.32) 58% 90%,
+      transparent 90%
+    )
+    no-repeat;
+  box-decoration-break: clone;
 }

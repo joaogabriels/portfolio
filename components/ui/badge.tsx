@@ -2,14 +2,12 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-export type BadgeProps = React.HTMLAttributes<HTMLDivElement>;
-
-function Badge({ className, ...props }: BadgeProps) {
+function Badge({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <div
+    <span
       className={cn(
-        "inline-flex items-center rounded-full border-none px-2.5 py-1 text-xs font-semibold bg-neutral-900",
-        className
+        "rounded-full bg-sky/12 px-3.5 py-2 text-[13px] font-semibold text-deep",
+        className,
       )}
       {...props}
     />

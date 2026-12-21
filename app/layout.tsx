@@ -23,9 +23,10 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${archivo.variable} ${jetBrainsMono.variable}`}
+      className={`${archivo.variable} ${jetBrainsMono.variable} motion-safe:scroll-smooth`}
+      data-scroll-behavior="smooth"
     >
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

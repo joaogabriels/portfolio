@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test";
+
+import { chapters, projects, site } from "../content/site.ts";
+
+test.use({ javaScriptEnabled: false });
+
+test("conteúdo da home presente sem JavaScript", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Olá, eu sou João Evangelista.");
+
+  for (const { title } of [...chapters, ...projects]) {
+    await expect(page.getByRole("heading", { level: 3, name: title, exact: true })).toBeVisible();
+  }
+
+  await expect(page.locator("#contato a[href^='mailto:']")).toHaveAttribute("href", `mailto:${site.email}`);
+  for (const link of await page.locator("a[href^='mailto:']").all()) {
+    await expect(link).toHaveAttribute("href", `mailto:${site.email}`);
+  }
+  expect(await page.locator("body").innerText()).not.toMatch(/\[[A-ZÁ]/);
+});
+
+test("sem rolagem horizontal nem texto cortado", async ({ page }) => {
+  for (const width of [360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("#contato")).toBeAttached();
+
+    // A raiz recorta o excesso, então medir também cada texto.
+    const overflow = await page.evaluate(() => {
+      const max = document.documentElement.clientWidth;
+      const clipped = [...document.querySelectorAll("h1, h2, h3, p, a, mark, li, span")]
+        .filter((el) => el.getBoundingClientRect().right > max + 0.5)
+        .map((el) => el.textContent);
+      return { scroll: document.documentElement.scrollWidth - max, clipped };
+    });
+    expect(overflow, `largura ${width}`).toEqual({ scroll: 0, clipped: [] });
+  }
+});
+
+test("atalho para o conteúdo aparece no foco", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+
+  const skip = page.getByRole("link", { name: "Pular para o conteúdo" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+});
