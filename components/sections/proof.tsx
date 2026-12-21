@@ -1,9 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { Mark } from "@/components/mark";
 import { Button } from "@/components/ui/button";
 import { projects, site } from "@/content/site";
+import { hasCover } from "@/lib/cover";
 
 const links = [
   ["GitHub", site.github],
@@ -45,7 +47,19 @@ export function Proof() {
           {projects.map((project) => (
             <li key={project.slug} className="flex flex-[1_1_320px]">
               <Link href={`/projetos/${project.slug}`} className="flex w-full flex-col gap-5">
-                <div aria-hidden="true" className="aspect-[4/3] w-full rounded-[20px] bg-sky/12" />
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-sky/12">
+                  {/* O título logo abaixo já nomeia o projeto. */}
+                  {hasCover(project.cover) && (
+                    <Image
+                      src={project.cover}
+                      alt=""
+                      width={760}
+                      height={570}
+                      sizes="(min-width: 1200px) 352px, 100vw"
+                      className="h-full w-full"
+                    />
+                  )}
+                </div>
                 <div className="flex flex-col gap-1.5">
                   <h3 className="text-[20px] leading-[26px] font-semibold">{project.title}</h3>
                   <p className="text-[15px] leading-[22px] text-soft">

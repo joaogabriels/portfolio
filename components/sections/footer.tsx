@@ -6,9 +6,9 @@ const columns = [
   {
     title: "Navegar",
     links: [
-      ["Início", "#inicio"],
-      ["Trajetória", "#trajetoria"],
-      ["Projetos", "#projetos"],
+      ["Início", "/#inicio"],
+      ["Trajetória", "/#trajetoria"],
+      ["Projetos", "/#projetos"],
     ],
   },
   {
