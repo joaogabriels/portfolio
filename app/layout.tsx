@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Courier_Prime } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 
 import "./globals.css";
 
-const courierPrime = Courier_Prime({
-  subsets: ['latin'],
-  variable: '--font-courier-prime',
-  weight: '400',
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo" });
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
@@ -14,19 +15,17 @@ export const metadata: Metadata = {
   description: "Desenvolvedor de software",
 };
 
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${courierPrime.variable} font-courier_prime antialiased`}
-      >
-        {children}
-      </body>
+    <html
+      lang="pt-BR"
+      className={`${archivo.variable} ${jetBrainsMono.variable}`}
+    >
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
