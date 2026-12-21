@@ -189,7 +189,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
 
   const render = () => {
     const f = fit(canvas);
-    if (!f) return;
+    if (!f || !inView) return; // fora da tela não se vê; o observador redesenha quando entra
     const { ctx, w, h, dpr } = f;
     const cols = Math.floor(w / CW);
     const rows = Math.floor(h / CH);
@@ -253,7 +253,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
     setProgress(p) {
       if (p === progress) return;
       progress = p;
-      if (!raf && inView) render();
+      if (!raf) render();
     },
     destroy() {
       alive = false;
