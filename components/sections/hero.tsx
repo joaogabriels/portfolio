@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
 
+import { AsciiCanvas } from "@/components/ascii/ascii-canvas";
+import { MotionToggle } from "@/components/ascii/motion-toggle";
 import { Mark } from "@/components/mark";
 import { Button } from "@/components/ui/button";
 import { site } from "@/content/site";
@@ -27,7 +29,14 @@ export function Hero() {
             </Button>
           </div>
         </div>
-        <div data-ascii="sphere" data-ascii-id="hero" className="mt-2 h-[640px] w-full max-w-[900px] max-sm:h-[360px]" />
+        <div data-ascii="sphere" data-ascii-id="hero" className="relative mt-2 h-[640px] w-full max-w-[900px] max-sm:h-[360px]">
+          <AsciiCanvas
+            piece="sphere"
+            labels={site.areas}
+            label="Esfera low poly desenhada em caracteres ASCII; ao rolar, ela se abre em facetas e revela o resto da página"
+          />
+          <MotionToggle className="absolute right-0 bottom-0" />
+        </div>
       </div>
     </section>
   );

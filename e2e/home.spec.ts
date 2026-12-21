@@ -47,3 +47,41 @@ test("atalho para o conteúdo aparece no foco", async ({ page }) => {
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
 });
+
+test.describe("desenhos ASCII", () => {
+  test.use({ javaScriptEnabled: true });
+
+  test("esfera pausada fica parada", async ({ page }) => {
+    await page.goto("/");
+    const canvas = page.locator("[data-ascii='sphere'] canvas");
+    await canvas.scrollIntoViewIfNeeded();
+    const pixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+    const first = await pixels();
+    await expect.poll(pixels).not.toBe(first);
+
+    await page.getByRole("button", { name: "Pausar animações" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
+    await expect(page.getByRole("button", { name: "Retomar animações", pressed: true })).toHaveCount(2);
+
+    const paused = await pixels();
+    await page.waitForTimeout(500);
+    expect((await pixels()) === paused).toBe(true);
+  });
+
+  test("canvas acompanha a largura do espaço", async ({ page }) => {
+    const canvas = page.locator("[data-ascii='sphere'] canvas");
+    const sizes = () =>
+      canvas.evaluate((c: HTMLCanvasElement) => ({
+        css: c.clientWidth - c.parentElement!.clientWidth,
+        bitmap: c.width - Math.round(c.clientWidth * Math.min(2, devicePixelRatio)),
+      }));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect.poll(sizes).toEqual({ css: 0, bitmap: 0 });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(sizes).toEqual({ css: 0, bitmap: 0 });
+  });
+});

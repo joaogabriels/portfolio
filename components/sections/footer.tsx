@@ -1,3 +1,5 @@
+import { AsciiCanvas } from "@/components/ascii/ascii-canvas";
+import { MotionToggle } from "@/components/ascii/motion-toggle";
 import { site } from "@/content/site";
 
 const columns = [
@@ -57,10 +59,17 @@ export function Footer() {
         </div>
         <div className="flex flex-wrap justify-between gap-3 text-[13px] leading-[18px] text-soft">
           <p>Desenhado com curiosidade em Minas Gerais</p>
+          <MotionToggle className="-my-[13px]" />
           <p>© 2026 {site.name}. Todos os direitos reservados.</p>
         </div>
       </div>
-      <div data-ascii="monument" data-ascii-id="praca" className="h-[600px] w-full max-sm:h-[400px]" />
+      <div data-ascii="monument" data-ascii-id="praca" className="h-[600px] w-full max-sm:h-[400px]">
+        <AsciiCanvas
+          piece="monument"
+          label="Monumento da Praça Milton Campos, em Betim, só em contorno ASCII azul: as duas torres com sinos, o arco central com a cruz e a porta, com pássaros voando"
+          className="[mask-image:linear-gradient(180deg,rgb(0_0_0/0)_0,rgb(0_0_0/0.038)_2%,rgb(0_0_0/0.146)_4%,rgb(0_0_0/0.309)_6%,rgb(0_0_0/0.5)_8%,rgb(0_0_0/0.691)_10%,rgb(0_0_0/0.854)_12%,rgb(0_0_0/0.962)_14%,rgb(0_0_0/1)_16%)]"
+        />
+      </div>
     </footer>
   );
 }

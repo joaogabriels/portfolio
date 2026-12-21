@@ -1,3 +1,4 @@
+import { AsciiCanvas } from "@/components/ascii/ascii-canvas";
 import { Badge } from "@/components/ui/badge";
 import { chapters } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,9 @@ export function Chapters() {
               />
             </div>
             <div className="flex flex-[1_1_380px] flex-col gap-7">
-              <div data-ascii="numeral" data-ascii-id={number} className="-ml-2.5 h-[200px] w-80 max-w-full" />
+              <div data-ascii="numeral" data-ascii-id={number} className="-ml-2.5 h-[200px] w-80 max-w-full">
+                <AsciiCanvas piece="numeral" n={index + 1} />
+              </div>
               <div data-chapter-body className="flex flex-col gap-5">
                 <p className="text-[14px] font-semibold text-deep tabular-nums">{chapter.period}</p>
                 <h3 className="text-[clamp(40px,4vw,56px)] leading-none font-medium tracking-[-0.04em]">

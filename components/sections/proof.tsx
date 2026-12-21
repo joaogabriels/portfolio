@@ -22,7 +22,7 @@ export function Proof() {
               Não acredita? Pode <Mark>conferir</Mark>.
             </h2>
             <p className="max-w-[520px] text-[19px] leading-[30px] text-soft">
-              Projetos, código e quem já trabalhou comigo. Está tudo aqui.
+              Projetos, código e currículo. Está tudo aqui.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
