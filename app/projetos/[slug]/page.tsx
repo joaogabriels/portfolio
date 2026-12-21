@@ -41,7 +41,7 @@ export default async function ProjectPage({ params }: Props) {
     <PageShell>
       <article className="relative z-[1] mx-auto flex max-w-[1200px] flex-col gap-14 px-10 pt-[72px] max-sm:px-5">
         <div className="flex flex-col gap-6">
-          <p className="text-[13px] font-bold tracking-[0.12em] text-deep">PROJETO — {project.year}</p>
+          <p className="text-[13px] font-bold tracking-[0.12em] text-soft">PROJETO — {project.year}</p>
           <h1 className="max-w-[1040px] text-[clamp(48px,6vw,88px)] leading-[1.02] font-medium tracking-[-0.045em] max-sm:text-[40px]">
             {words.join(" ")} <Mark>{last}</Mark>.
           </h1>
