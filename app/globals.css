@@ -68,6 +68,17 @@
   box-decoration-break: clone;
 }
 
+/* Painel das figuras Hairline: a chapa é opaca e igual ao fundo, para as peças se cobrirem. */
+.figure-panel {
+  --hairline-plate: #d5ecfe;
+  --hairline-hi: --theme(--color-deep);
+  --hairline-edge: --theme(--color-ink);
+  --hairline-mid: --theme(--color-soft);
+  --hairline-lo: #8fb4cf;
+  --hairline-stroke: 1.1;
+  background: var(--hairline-plate);
+}
+
 /* Entrada das seções (components/scroll-motion.tsx). */
 [data-reveal="hidden"] {
   opacity: 0;

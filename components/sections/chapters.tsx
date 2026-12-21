@@ -1,4 +1,5 @@
 import { AsciiCanvas } from "@/components/ascii/ascii-canvas";
+import { ChapterFigure } from "@/components/chapter-figure";
 import { Badge } from "@/components/ui/badge";
 import { chapters } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -17,16 +18,8 @@ export function Chapters() {
                   index % 2 && "flex-row-reverse",
                 )}
               >
-                <div data-chapter-panel className="max-w-[540px] flex-[1.1_1_420px] cine:min-w-0 cine:max-w-[min(540px,calc((100vh-144px)*5/6))]">
-                  <div
-                    data-ascii="diagram"
-                    data-ascii-id={chapter.diagram}
-                    className="aspect-[5/6] w-full rounded-[28px] bg-sky/14"
-                  >
-                    {chapter.diagram === "screen" && (
-                      <AsciiCanvas piece="diagram" id={chapter.diagram} label={chapter.diagramLabel} />
-                    )}
-                  </div>
+                <div data-chapter-panel className="max-w-[540px] flex-[1.1_1_420px] cine:min-w-0 cine:max-w-[min(540px,calc(100vh-144px))]">
+                  <ChapterFigure name={chapter.diagram} label={chapter.diagramLabel} />
                 </div>
                 <div className="flex flex-[1_1_380px] flex-col gap-7 cine:min-w-0">
                   <div data-ascii="numeral" data-ascii-id={number} className="-ml-2.5 h-[200px] w-80 max-w-full origin-bottom-left">

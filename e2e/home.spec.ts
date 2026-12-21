@@ -73,16 +73,6 @@ test.describe("desenhos ASCII", () => {
     expect((await pixels()) === paused).toBe(true);
   });
 
-  test("primeiro capítulo mostra o diagrama com texto alternativo", async ({ page }) => {
-    await page.goto("/");
-    const canvas = page.getByRole("img", { name: chapters[0].diagramLabel });
-    await canvas.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean)))
-      .toBe(true);
-    expect(await canvas.evaluate((c) => Math.round((c.clientWidth / c.clientHeight) * 60))).toBe(50);
-  });
-
   test("canvas acompanha a largura do espaço", async ({ page }) => {
     const canvas = page.locator("[data-ascii='sphere'] canvas");
     const sizes = () =>

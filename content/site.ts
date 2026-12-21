@@ -1,4 +1,4 @@
-export type DiagramId = "screen" | "migration" | "hub" | "platform" | "idea";
+export type DiagramId = "laptop" | "branches" | "hub" | "rebuild" | "settle";
 export type Chapter = { period: string; title: string; text: string; tags: string[]; diagram: DiagramId; diagramLabel: string };
 export type Project = { slug: string; title: string; year: string; summary: string; problem: string; built: string[]; role: string; stack: string[]; cover: string; coverAlt: string };
 
@@ -24,16 +24,16 @@ export const chapters: Chapter[] = [
     title: "O começo",
     text: "Entrei como estagiário enquanto cursava Sistemas de Informação na PUC Minas. Fiz dashboards, chat em tempo real e checkout, parte disso na Witure, um produto da empresa.",
     tags: ["Next.js", "Mantine", "Checkout"],
-    diagram: "screen",
-    diagramLabel: "Tela de sistema com gráfico e balões de chat",
+    diagram: "laptop",
+    diagramLabel: "Notebook aberto",
   },
   {
     period: "mar 2023 – dez 2024 · GPM Tecnologia",
     title: "Do estágio ao time",
     text: "Virei Analista de Sistemas Jr. Migrei o site principal de WordPress para Nuxt 3, trabalhei com rastreamento de eventos e e-commerce e mantive o Notificações Inteligentes, outro produto da casa.",
     tags: ["Nuxt 3", "Node.js", "Cypress"],
-    diagram: "migration",
-    diagramLabel: "Site antigo dando lugar a um site novo",
+    diagram: "branches",
+    diagramLabel: "Ramificação que volta à linha principal",
   },
   {
     period: "dez 2024 – mar 2026 · Pro Apps e Onfly",
@@ -41,23 +41,23 @@ export const chapters: Chapter[] = [
     text: "Fiz projetos de clientes na Pro Apps e segui para a Onfly. Entrei pelo front-end e fui promovido a full-stack construindo o Onfly Connect, que integra a plataforma a ERPs.",
     tags: ["Vue 3", "NestJS", "Fastify"],
     diagram: "hub",
-    diagramLabel: "Núcleo ligado a vários conectores",
+    diagramLabel: "Núcleo ligado a oito peças",
   },
   {
     period: "Desde abr 2026 · Pro Apps",
     title: "Tech Lead",
     text: "Voltei à Pro Apps para liderar a parte técnica sem parar de programar. Defino arquitetura, reviso código e falo com clientes em produtos com pagamentos, notas fiscais, rastreamento e WhatsApp.",
     tags: ["Laravel", "React", "NestJS"],
-    diagram: "platform",
-    diagramLabel: "Base única sustentando web, aplicativo, API e dados",
+    diagram: "rebuild",
+    diagramLabel: "Árvore de módulos",
   },
   {
     period: "Próximo capítulo · Projetos freelance",
     title: "O seu projeto",
     text: "Quero trabalhar com quem tem um problema para resolver, do primeiro rascunho ao sistema no ar.",
     tags: ["Sites", "Sistemas", "Integrações"],
-    diagram: "idea",
-    diagramLabel: "Janela vazia com cursor, à espera de uma ideia",
+    diagram: "settle",
+    diagramLabel: "Peças soltas que se organizam em torno de um núcleo",
   },
 ];
 

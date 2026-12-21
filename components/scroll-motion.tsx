@@ -91,7 +91,6 @@ function animate({ handleOf, smoothstep }: typeof import("@/lib/ascii/engine"), 
         transform: `translateX(${((1 - d) * 90 * side).toFixed(1)}px)`,
       });
       progress(chapter.numeral, a);
-      progress(chapter.panel, c);
     });
     if (monument) {
       const r = monument.getBoundingClientRect();
@@ -135,7 +134,6 @@ function animate({ handleOf, smoothstep }: typeof import("@/lib/ascii/engine"), 
     for (const chapter of chapters) {
       for (const el of [chapter.numeral, chapter.panel, chapter.body]) css(el, CLEAR);
       progress(chapter.numeral, 1);
-      progress(chapter.panel, 1);
     }
     progress(monument, 1);
   };

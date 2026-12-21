@@ -17,6 +17,7 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run e2e"
   },
   "dependencies": {
+    "@lucasmarkes/hairline": "0.5.1",
     "@radix-ui/react-slot": "^1.5.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
