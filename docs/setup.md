@@ -33,11 +33,11 @@ npm run build && npm run start
 npx lighthouse http://localhost:3000/ --chrome-flags="--headless=new"
 ```
 
-Medição de 2026-12-21 (Lighthouse 13.9.1, máquina compartilhada e carregada, `benchmarkIndex` entre 946 e 1243, carga de 7 a 14 em 12 núcleos):
+Medição de 2026-12-21 (Lighthouse 13.9.1, máquina compartilhada e carregada, `benchmarkIndex` entre 1036 e 1384, carga de 5,6 a 7,7):
 
-| Página | Desempenho | Acessibilidade | Boas práticas | SEO | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|
-| Inicial | 78 | 100 | 100 | 100 | 0,77 s | 0 | 976 ms |
-| Projeto | 95 | 100 | 100 | 100 | 2,11 s | 0 | 243 ms |
+| Página | Desempenho | Acessibilidade | CLS | LCP | TBT |
+|---|---|---|---|---|---|
+| Inicial (`/`) | 86 | 100 | 0 | 0,95 s | 552 ms |
+| Inicial sem abertura (`/#inicio`) | 87 | 100 | 0 | 1,11 s | 447 ms |
 
-A página inicial não atinge a meta de desempenho (90). O TBT vem da hidratação e dos canvas animados (abertura e esfera) com CPU reduzida em 4x. Repetir em máquina ociosa ou no PageSpeed depois da publicação.
+A página inicial não atinge a meta de desempenho (90). Restam duas tarefas longas, do documento e do react-dom. A página de projeto não foi medida de novo (antes: desempenho 95, TBT 243 ms). Repetir em máquina ociosa ou no PageSpeed depois da publicação.

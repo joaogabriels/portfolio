@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import type { Request } from "@/lib/ascii/worker";
+
 // Só desenha: quem decide mostrar e encerrar por entrada é o script do head (app/layout.tsx).
 export function Intro() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -86,10 +88,10 @@ export function Intro() {
           const off = canvas.transferControlToOffscreen(); // vale uma vez por canvas
           transferred = true;
           worker!.postMessage(
-            { type: "intro", canvas: off, assets: { ...assets, glyphs, labels }, size: sizeOf(canvas), startAt: performance.timeOrigin + start },
+            { type: "intro", canvas: off, assets: { ...assets, glyphs, labels }, size: sizeOf(canvas), startAt: performance.timeOrigin + start } satisfies Request,
             [off, glyphs, labels],
           );
-          resize = () => worker!.postMessage({ type: "size", size: sizeOf(canvas) });
+          resize = () => worker!.postMessage({ type: "size", size: sizeOf(canvas) } satisfies Request);
           addEventListener("resize", resize);
         } catch {
           // Canvas já entregue numa montagem anterior não desenha mais.

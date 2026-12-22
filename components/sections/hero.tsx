@@ -29,7 +29,7 @@ export function Hero() {
             </Button>
           </div>
         </div>
-        <div data-ascii="sphere" data-ascii-id="hero" className="relative mt-2 h-[640px] w-full max-w-[900px] max-sm:h-[360px] cine:h-auto cine:min-h-0 cine:flex-[1_1_0]">
+        <div data-ascii="sphere" className="relative mt-2 h-[640px] w-full max-w-[900px] max-sm:h-[360px] cine:h-auto cine:min-h-0 cine:flex-[1_1_0]">
           <AsciiCanvas
             piece="sphere"
             labels={site.areas}

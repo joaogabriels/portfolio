@@ -25,9 +25,17 @@ for (const project of projects) {
   });
 }
 
-test("projeto desconhecido responde 404", async ({ page }) => {
-  expect((await page.goto("/projetos/x"))?.status()).toBe(404);
-});
+for (const path of ["/projetos/x", "/nao-existe"]) {
+  test(`${path} responde 404 com a página em pt-BR`, async ({ page }) => {
+    expect((await page.goto(path))?.status()).toBe(404);
+    await expect(page).toHaveTitle(`Página não encontrada - ${site.name}`);
+    await expect(page.locator("h1")).toHaveText("Página não encontrada");
+    await expect(page.getByText("O endereço mudou ou não existe.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", "/");
+    await expect(page.locator('meta[name="robots"][content="noindex"]').first()).toBeAttached();
+    await expect(page.locator("#contato")).toBeAttached(); // destino de "Vamos conversar" no cabeçalho
+  });
+}
 
 test("cada cartão leva à sua página", async ({ page }) => {
   for (const project of projects) {

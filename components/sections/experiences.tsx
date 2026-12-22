@@ -8,7 +8,7 @@ export function Experiences() {
       <ol className="divide-y divide-ink/14 border-y border-ink/14">
         {experiences.map((experience, index) => (
           <li key={experience.title} data-experience className="grid gap-x-12 gap-y-4 py-16 max-sm:py-10 lg:grid-cols-[1fr_2fr]">
-            <div data-ascii="numeral" data-ascii-id={index + 1} className="-ml-1 h-[160px] w-64 max-sm:h-[120px] max-sm:w-48">
+            <div data-ascii="numeral" className="-ml-1 h-[160px] w-64 max-sm:h-[120px] max-sm:w-48">
               <AsciiCanvas piece="numeral" n={index + 1} />
             </div>
             <div data-reveal className="flex flex-col gap-5">

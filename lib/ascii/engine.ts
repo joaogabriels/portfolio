@@ -1,6 +1,8 @@
 // Porte de docs/design/reference/index.html; as fórmulas são as da referência.
 
-export type Frame = { t: number; progress: number; still: boolean };
+import type { Request } from "./worker";
+
+export type Frame = { t: number; progress: number };
 
 export type Piece = {
   fps: number;
@@ -227,7 +229,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w < CW || h < CH) return;
-    const frame = { t, progress, still: !raf };
+    const frame = { t, progress };
     if (worker) {
       if (!ready) return;
       if (busy) {
@@ -238,10 +240,10 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
       const size = { w, h, dpr: Math.min(2, window.devicePixelRatio || 1) };
       const at = atlas(CW, CH, PX, size.dpr);
       const to = worker;
-      const request = () => to.postMessage({ type: "frame", size, frame });
+      const request = () => to.postMessage({ type: "frame", size, frame } satisfies Request);
       if (at === sent) return request();
       createImageBitmap(at.canvas).then((image) => {
-        to.postMessage({ type: "atlas", atlas: { ...at, canvas: image } }, [image]);
+        to.postMessage({ type: "atlas", atlas: { ...at, canvas: image } } satisfies Request, [image]);
         sent = at;
         request();
       }, abandon);

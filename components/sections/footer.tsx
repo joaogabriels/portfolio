@@ -68,7 +68,7 @@ export function Footer() {
           <p>© 2026 {site.name}. Todos os direitos reservados.</p>
         </div>
       </div>
-      <div data-ascii="monument" data-ascii-id="praca" className="h-[600px] w-full max-sm:h-[400px]">
+      <div data-ascii="monument" className="h-[600px] w-full max-sm:h-[400px]">
         <AsciiCanvas
           piece="monument"
           label="Monumento da Praça Milton Campos, em Betim, só em contorno ASCII azul: as duas torres com sinos, o arco central com a cruz e a porta, com pássaros voando"

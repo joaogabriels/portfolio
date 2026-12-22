@@ -14,7 +14,7 @@
 
 - `docs/design/reference/index.html` é a fonte visual. Copiar valores de lá; não reinterpretar composição, cores, fonte ou tempos. Abrir no navegador para comparar.
 - Proibido: Three.js, topo em duas colunas, ilustração isométrica, nome de cliente, métrica, depoimento inventado, telefone.
-- Repositório público. Projetos em `~/www/protapps` e `../ai-job-search` são só leitura.
+- Repositório público. Projetos locais, só leitura.
 - Cores: `#f5fbff`, `#05263d`, `#345c79`, `#0e96f9`, `#0069b4`, `#ddf0fd`. Fontes: Archivo e JetBrains Mono por `next/font`.
 - Todo o texto em `pt-BR` e presente no HTML sem JavaScript.
 - Animação só com `transform`, `opacity` e `clip-path`; sem movimento com `prefers-reduced-motion: reduce`.
@@ -101,7 +101,7 @@ test("cinco capítulos e três projetos com slug único", () => {
 | `gestao-de-locadoras` | Gestão para locadoras de veículos | Um sistema antigo em PHP precisava ser substituído sem perder os dados da operação. | Migração do sistema e do banco; contratos, cobranças e vistorias; rastreamento de veículos; dados separados por locadora | Modelagem, arquitetura e desenvolvimento com outro desenvolvedor da Pro Apps | Laravel, React, PostgreSQL, Redis |
 | `operacao-crm-whatsapp` | Operação com CRM e WhatsApp | Vendas, suporte e atendimento ficavam espalhados em várias ferramentas. | CRM e funil de vendas; chamados com prazo; atendimento por WhatsApp com vários atendentes; filas com novas tentativas em caso de falha | Responsabilidade técnica e desenvolvimento do atendimento, com a equipe da Pro Apps | NestJS, React, PostgreSQL, RabbitMQ |
 
-- [ ] Gerar o currículo: copiar `../ai-job-search/cv/main_example.tex` para uma pasta temporária, remover a linha `\phone` e o comentário de "Example CV", compilar com `lualatex` e salvar em `public/`. Se `lualatex` não existir, parar e avisar; nunca usar o PDF com telefone.
+- [ ] Gerar o currículo: copiar o `.tex` do currículo (projetos locais, só leitura) para uma pasta temporária, remover a linha `\phone` e o comentário de "Example CV", compilar com `lualatex` e salvar em `public/`. Se `lualatex` não existir, parar e avisar; nunca usar o PDF com telefone.
 - [ ] Conferir com `pdftotext public/curriculo-joao-evangelista.pdf - | grep -E '\(31\)'`. Esperado: nenhuma linha.
 - [ ] `npm test` passa. Commit: `feat: adiciona conteúdo e currículo`
 
@@ -215,7 +215,7 @@ export const createMonument: () => Piece;
 - Create: `PRODUCT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/design.md`, `docs/setup.md`
 - Modify: `README.md`
 
-- [ ] Escrever a documentação enxuta conforme `../vibe-coding-toolkit/docs/prompts/12-existing-project-setup.md`; `docs/setup.md` lista o que foi adotado, dispensado e o motivo. Registrar que a página de Interesses é a segunda entrega.
+- [ ] Escrever a documentação enxuta conforme a receita de adoção do Vibe Coding Toolkit (projetos locais, só leitura); `docs/setup.md` lista o que foi adotado, dispensado e o motivo. Registrar que a página de Interesses é a segunda entrega.
 - [ ] Rodar `npx impeccable detect` no site e uma revisão com unslop. Corrigir defeitos objetivos; registrar sugestões visuais sem aplicá-las.
 - [ ] Rodar Lighthouse móvel três vezes no build de produção e usar a mediana. Esperado: desempenho ≥ 90; demais ≥ 95; LCP < 2,5 s; CLS < 0,1.
 - [ ] Percorrer teclado, zoom de 200%, contraste AA e larguras de 360, 768 e 1440 px.
