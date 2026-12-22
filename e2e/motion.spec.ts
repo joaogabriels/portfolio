@@ -230,3 +230,25 @@ test.describe("sem JavaScript", () => {
     await expect(page.locator("[data-hero] > div")).toHaveCSS("position", "static");
   });
 });
+
+test("a esfera do worker é idêntica à desenhada na thread principal", async ({ browser }) => {
+  // Movimento reduzido fixa o tempo do quadro.
+  const frame = async (withWorker: boolean) => {
+    const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    if (!withWorker) await page.addInitScript(() => Object.defineProperty(window, "Worker", { value: undefined }));
+    let workers = 0;
+    page.on("worker", () => workers++);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => drawn(sphere(page))).toBe(true);
+    await page.waitForTimeout(500);
+    const pixels = await sphere(page).evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    await context.close();
+    return { pixels, workers };
+  };
+  const [remote, local] = [await frame(true), await frame(false)];
+  expect(remote.workers).toBeGreaterThan(0);
+  expect(local.workers).toBe(0);
+  expect(remote.pixels === local.pixels).toBe(true);
+});

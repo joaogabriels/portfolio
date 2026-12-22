@@ -42,7 +42,9 @@ export function AsciiCanvas({ label, className, ...props }: Props) {
             : import("@/lib/ascii/monument").then((m) => m.createMonument()),
       ]);
       if (cancelled || !canvas) return;
-      handle = mount(canvas, piece);
+      // draw e blit da esfera saem da thread principal.
+      const spawn = props.piece === "sphere" ? () => new Worker(new URL("../../lib/ascii/worker.ts", import.meta.url)) : undefined;
+      handle = mount(canvas, piece, spawn);
       document.dispatchEvent(new Event("asciimount"));
     };
     // Sem o chunk o canvas fica vazio; o conteúdo não depende dele.

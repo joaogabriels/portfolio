@@ -14,6 +14,8 @@ A fonte visual é `docs/design/reference/index.html` (abre direto no navegador).
 - "Pausar animações" interrompe o movimento automático.
 - Com movimento reduzido não há abertura nem trechos presos à rolagem, e os desenhos ficam parados.
 - Os canvas ASCII só desenham quando estão perto da tela.
+- A abertura e o desenho da esfera rodam em `lib/ascii/worker.ts`; sem Worker ou OffscreenCanvas, na thread principal.
+- As fontes ficam na thread principal: o worker recebe atlas e rótulos prontos em bitmap, e os rótulos da esfera são desenhados fora dele.
 - O rótulo "PROJETO" das páginas de projeto usa `#345c79`, por contraste.
 
 ## Sugestões visuais não aplicadas

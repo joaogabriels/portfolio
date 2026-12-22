@@ -10,6 +10,8 @@ export type Piece = {
   options?(f: Frame): { seed?: number; reveal?: number; gain?: number; solid?: number };
 };
 
+export type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
 export const CW = 7;
 export const CH = 11;
 const PX = 10;
@@ -70,10 +72,10 @@ export function fit(c: HTMLCanvasElement) {
   return { ctx, w, h, dpr };
 }
 
-type Atlas = { canvas: HTMLCanvasElement; idx: Record<string, number>; dpr: number };
-const atlases = new Map<string, Atlas>();
+export type Atlas = { canvas: CanvasImageSource; idx: Record<string, number>; dpr: number };
+const atlases = new Map<string, Atlas & { canvas: HTMLCanvasElement }>();
 
-export function atlas(cw: number, ch: number, px: number, dpr: number): Atlas {
+export function atlas(cw: number, ch: number, px: number, dpr: number): Atlas & { canvas: HTMLCanvasElement } {
   const key = `${cw}x${ch}@${px}@${dpr}`;
   const cached = atlases.get(key);
   if (cached) return cached;
@@ -115,11 +117,11 @@ const loadFonts = () =>
 export const elapsed = (prev: number, now: number) => (prev ? Math.min(100, now - prev) / 1000 : 0);
 
 function blit(
-  ctx: CanvasRenderingContext2D,
-  g: CanvasRenderingContext2D,
+  ctx: Context2D,
+  g: Context2D,
   cols: number,
   rows: number,
-  dpr: number,
+  at: Atlas,
   opt: ReturnType<NonNullable<Piece["options"]>> = {},
 ) {
   const sw = cols * S;
@@ -138,7 +140,6 @@ function blit(
       L[y * cols + x] = sum / (S * S);
     }
   }
-  const at = atlas(CW, CH, PX, dpr);
   const P = (x: number, y: number) => (x < 0 || y < 0 || x >= cols || y >= rows ? 1 : L[y * cols + x]);
   const sx = CW * at.dpr;
   const sy = CH * at.dpr;
@@ -170,12 +171,37 @@ function blit(
   }
 }
 
+// Um quadro: imagem de luminância em `off` e os caracteres em `ctx`, já na escala do dpr.
+export function paint(
+  ctx: Context2D,
+  off: HTMLCanvasElement | OffscreenCanvas,
+  g: Context2D,
+  piece: Piece,
+  glyphs: Atlas,
+  { w, h }: { w: number; h: number },
+  frame: Frame,
+) {
+  const cols = Math.floor(w / CW);
+  const rows = Math.floor(h / CH);
+  if (off.width !== cols * S || off.height !== rows * S) {
+    off.width = cols * S;
+    off.height = rows * S;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, off.width, off.height);
+  g.setTransform(S / CW, 0, 0, S / CH, 0, 0);
+  piece.draw(g as CanvasRenderingContext2D, w, h, frame);
+  ctx.clearRect(0, 0, w, h);
+  blit(ctx, g, cols, rows, glyphs, piece.options?.(frame));
+}
+
 type Handle = { setProgress(p: number): void; destroy(): void };
 const handles = new WeakMap<HTMLCanvasElement, Handle>();
 
 export const handleOf = (canvas: HTMLCanvasElement) => handles.get(canvas);
 
-export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
+// spawn vem de quem chama: aqui dentro, o worker importaria a si mesmo e o build não termina.
+export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Worker): Handle {
   const off = document.createElement("canvas");
   const g = off.getContext("2d", { willReadFrequently: true })!;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -187,26 +213,82 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
   let inView = false;
   let alive = true;
 
+  // Com worker, o quadro volta como bitmap e só o overlay (rótulos em Archivo) é desenhado aqui.
+  let worker: Worker | undefined;
+  let ready = false; // worker no ar e fontes carregadas
+  let sent: Atlas | undefined;
+  let busy = false;
+  let stale = false;
+
   const render = () => {
-    const f = fit(canvas);
-    if (!f || !inView) return; // fora da tela não se vê; o observador redesenha quando entra
-    const { ctx, w, h, dpr } = f;
-    const cols = Math.floor(w / CW);
-    const rows = Math.floor(h / CH);
-    if (!cols || !rows) return;
-    if (off.width !== cols * S || off.height !== rows * S) {
-      off.width = cols * S;
-      off.height = rows * S;
-    }
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, off.width, off.height);
-    g.setTransform(S / CW, 0, 0, S / CH, 0, 0);
+    // Na thread principal o canvas é dimensionado mesmo fora da tela.
+    const local = worker ? null : fit(canvas);
+    if (!inView) return; // fora da tela não se vê; o observador redesenha quando entra
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (w < CW || h < CH) return;
     const frame = { t, progress, still: !raf };
-    piece.draw(g, w, h, frame);
-    ctx.clearRect(0, 0, w, h);
-    blit(ctx, g, cols, rows, dpr, piece.options?.(frame));
-    piece.overlay?.(ctx, w, h, frame);
+    if (worker) {
+      if (!ready) return;
+      if (busy) {
+        stale = true;
+        return;
+      }
+      busy = true;
+      const size = { w, h, dpr: Math.min(2, window.devicePixelRatio || 1) };
+      const at = atlas(CW, CH, PX, size.dpr);
+      const to = worker;
+      const request = () => to.postMessage({ type: "frame", size, frame });
+      if (at === sent) return request();
+      createImageBitmap(at.canvas).then((image) => {
+        to.postMessage({ type: "atlas", atlas: { ...at, canvas: image } }, [image]);
+        sent = at;
+        request();
+      }, abandon);
+      return;
+    }
+    if (!local) return;
+    paint(local.ctx, off, g, piece, atlas(CW, CH, PX, local.dpr), local, frame);
+    piece.overlay?.(local.ctx, w, h, frame);
   };
+
+  const abandon = () => {
+    worker?.terminate();
+    worker = undefined;
+    render();
+  };
+
+  if (spawn && typeof Worker === "function" && typeof OffscreenCanvas === "function") {
+    try {
+      worker = spawn();
+      worker.onerror = abandon;
+      worker.onmessage = ({ data }) => {
+        if (data === "ready") {
+          loadFonts()
+            .catch(() => {})
+            .then(() => {
+              ready = true;
+              render();
+            });
+          return;
+        }
+        const { bitmap, size, frame } = data;
+        // O canvas só muda de tamanho quando o quadro novo chega, para não piscar em branco.
+        const f = fit(canvas);
+        if (f) {
+          f.ctx.clearRect(0, 0, f.w, f.h);
+          f.ctx.drawImage(bitmap, 0, 0, bitmap.width / size.dpr, bitmap.height / size.dpr);
+          piece.overlay?.(f.ctx, size.w, size.h, frame);
+        }
+        bitmap.close();
+        busy = false;
+        // Rodando, o próximo tique já redesenha; parado, o pedido que esperava sai agora.
+        const again = stale && !raf;
+        stale = false;
+        if (again) render();
+      };
+    } catch {}
+  }
 
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
@@ -257,6 +339,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece): Handle {
     },
     destroy() {
       alive = false;
+      worker?.terminate();
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();

@@ -99,7 +99,13 @@ test("desenha a chuva de caracteres durante a abertura", async ({ page }) => {
     const look = () => {
       const c = document.querySelector<HTMLCanvasElement>("canvas[data-intro]");
       if (c && document.documentElement.classList.contains("intro") && c.style.background === "transparent") {
-        const lit = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean);
+        // O canvas é desenhado pelo worker: só dá para ler copiando.
+        const copy = document.createElement("canvas");
+        copy.width = c.width;
+        copy.height = c.height;
+        const g = copy.getContext("2d")!;
+        g.drawImage(c, 0, 0);
+        const lit = g.getImageData(0, 0, copy.width, copy.height).data.some(Boolean);
         if (lit) return void ((window as unknown as { rained: boolean }).rained = true);
       }
       requestAnimationFrame(look);
@@ -171,3 +177,42 @@ test("a esfera só é desenhada depois que a abertura sai", async ({ page }) => 
   await page.keyboard.press("Shift");
   await expect.poll(() => drawn("sphere")).toBe(true);
 });
+
+const workers = {
+  "sem Worker": () => Object.defineProperty(window, "Worker", { value: undefined }),
+  "com o Worker falhando": () => {
+    const Broken = function () {
+      const worker = new EventTarget() as EventTarget & { onerror?: (e: Event) => void; terminate(): void };
+      worker.terminate = () => {};
+      setTimeout(() => worker.onerror?.(new Event("error")));
+      return worker;
+    };
+    Object.defineProperty(window, "Worker", { value: Broken });
+  },
+};
+
+for (const [name, script] of Object.entries(workers)) {
+  test(`${name}, a abertura é desenhada, termina e a página fica utilizável`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(script);
+    await page.addInitScript(() => {
+      const look = () => {
+        const c = document.querySelector<HTMLCanvasElement>("canvas[data-intro]");
+        if (c && c.style.background === "transparent") return void ((window as unknown as { rained: boolean }).rained = true);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    const release = await holdScripts(page);
+    await open(page);
+    await coverAt(page, 0);
+    release();
+    await expect(page.locator("html")).not.toHaveClass(intro, { timeout: 10_000 });
+    await expect(cover(page)).toBeHidden();
+    expect(await page.evaluate(() => (window as unknown as { rained?: boolean }).rained)).toBe(true);
+    await page.getByRole("link", { name: "Ver projetos" }).click();
+    await expect(page).toHaveURL(/#projetos$/);
+    expect(errors).toEqual([]);
+  });
+}
