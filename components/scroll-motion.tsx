@@ -1,6 +1,6 @@
 "use client";
 
-// Porte de frame, animChapters e renderVals em docs/design/reference/index.html.
+// Porte de frame e renderVals em docs/design/reference/index.html.
 // O layout preso (sticky) é só CSS, na variante "cine"; aqui fica o que depende da rolagem.
 import { useEffect } from "react";
 
@@ -27,26 +27,21 @@ function animate({ handleOf, smoothstep }: typeof import("@/lib/ascii/engine"), 
   const text = document.querySelector<HTMLElement>("[data-hero-text]");
   const sphere = document.querySelector<HTMLElement>("[data-hero] [data-ascii='sphere']");
   const ball = sphere?.querySelector("canvas") ?? null;
-  const monument = document.querySelector<HTMLElement>("[data-ascii='monument']");
-  const chapters = all("[data-chapter]").map((el) => ({
-    el,
-    numeral: el.querySelector<HTMLElement>("[data-ascii='numeral']"),
-    panel: el.querySelector<HTMLElement>("[data-chapter-panel]"),
-    body: el.querySelector<HTMLElement>("[data-chapter-body]"),
-  }));
   const onScreen = (r: DOMRect) => r.top < innerHeight && r.bottom > 0;
-  const time = (r: DOMRect) => clamp(1 - r.top / innerHeight) + pinned(r);
-  // O que já está na tela e ainda não entrou por inteiro fica parado até sair dela.
-  const held = new Set(
-    chapters.filter(({ el }) => {
+  // Desenho revelado pela rolagem; o que já está na tela e incompleto fica como está até sair dela.
+  const drawing = (el: Element, progressOf: (r: DOMRect) => number) => {
+    const box = el.getBoundingClientRect();
+    let held = onScreen(box) && progressOf(box) < 1;
+    return () => {
       const r = el.getBoundingClientRect();
-      return onScreen(r) && time(r) < 1.45;
-    }),
-  );
-
-  const monumentProgress = (r: DOMRect) => clamp((innerHeight - r.top) / (r.height * 0.9));
-  const box = monument?.getBoundingClientRect();
-  let holdMonument = !!box && onScreen(box) && monumentProgress(box) < 1;
+      held &&= onScreen(r);
+      if (!held) progress(el, progressOf(r));
+    };
+  };
+  const drawings = [
+    ...all("[data-ascii='numeral']").map((el) => drawing(el, (r) => smoothstep(0.1, 0.6, 1 - r.top / innerHeight))),
+    ...all("[data-ascii='monument']").map((el) => drawing(el, (r) => clamp((innerHeight - r.top) / (r.height * 0.9)))),
+  ];
 
   const frame = () => {
     const vh = innerHeight;
@@ -65,38 +60,7 @@ function animate({ handleOf, smoothstep }: typeof import("@/lib/ascii/engine"), 
       });
       progress(sphere, p);
     }
-    chapters.forEach((chapter, i) => {
-      const r = chapter.el.getBoundingClientRect();
-      if (held.has(chapter)) {
-        if (onScreen(r)) return;
-        held.delete(chapter);
-      }
-      const T = time(r);
-      const side = i % 2 ? -1 : 1;
-      const a = smoothstep(0.35, 0.9, T);
-      const c = smoothstep(0.7, 1.3, T);
-      const d = smoothstep(1, 1.45, T);
-      const out = smoothstep(1.75, 2, T);
-      css(chapter.numeral, {
-        opacity: (a * (1 - out * 0.8)).toFixed(3),
-        transform: `translateY(${((1 - a) * 70).toFixed(1)}px) scale(${(0.82 + 0.18 * a).toFixed(3)})`,
-      });
-      css(chapter.panel, {
-        clipPath: `inset(${((1 - c) * 30).toFixed(2)}% round 28px)`,
-        transform: `scale(${(1.14 - 0.14 * c - 0.05 * out).toFixed(3)})`,
-        opacity: (1 - out * 0.6).toFixed(3),
-      });
-      css(chapter.body, {
-        opacity: (d * (1 - out * 0.8)).toFixed(3),
-        transform: `translateX(${((1 - d) * 90 * side).toFixed(1)}px)`,
-      });
-      progress(chapter.numeral, a);
-    });
-    if (monument) {
-      const r = monument.getBoundingClientRect();
-      holdMonument &&= onScreen(r);
-      if (!holdMonument) progress(monument, monumentProgress(r));
-    }
+    for (const draw of drawings) draw();
   };
 
   // Só se esconde o que está abaixo da tela; o que ficou para trás num salto também é revelado.
@@ -131,11 +95,7 @@ function animate({ handleOf, smoothstep }: typeof import("@/lib/ascii/engine"), 
     css(text, CLEAR);
     css(ball, CLEAR);
     progress(sphere, 0);
-    for (const chapter of chapters) {
-      for (const el of [chapter.numeral, chapter.panel, chapter.body]) css(el, CLEAR);
-      progress(chapter.numeral, 1);
-    }
-    progress(monument, 1);
+    for (const el of all("[data-ascii='numeral'], [data-ascii='monument']")) progress(el, 1);
   };
 }
 

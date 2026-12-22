@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { chapters, projects, site } from "../content/site.ts";
+import { experiences, projects, services, site } from "../content/site.ts";
 
 test.use({ javaScriptEnabled: false });
 
@@ -10,7 +10,7 @@ test("conteúdo da home presente sem JavaScript", async ({ page }) => {
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText("Olá, eu sou João Evangelista.");
 
-  for (const { title } of [...chapters, ...projects]) {
+  for (const { title } of [...experiences, ...services, ...projects]) {
     await expect(page.getByRole("heading", { level: 3, name: title, exact: true })).toBeVisible();
   }
 
@@ -36,6 +36,27 @@ test("sem rolagem horizontal nem texto cortado", async ({ page }) => {
       return { scroll: document.documentElement.scrollWidth - max, clipped };
     });
     expect(overflow, `largura ${width}`).toEqual({ scroll: 0, clipped: [] });
+  }
+});
+
+test("trajetória é uma lista ordenada e o primeiro serviço vem aberto", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("region", { name: "Experiências" }).locator("ol > li")).toHaveCount(experiences.length);
+
+  const rows = page.locator("#servicos details");
+  const open = () => rows.evaluateAll((all) => all.map((row) => (row as HTMLDetailsElement).open));
+  expect(await open()).toEqual([true, false, false, false]);
+  for (const { text } of services) await expect(page.locator("#servicos").getByText(text)).toBeAttached();
+
+  // Teclado: abrir o segundo fecha o primeiro (details name), com foco visível.
+  await rows.first().locator("summary").focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  expect(await open()).toEqual([false, true, false, false]);
+  await expect(rows.nth(1).locator("summary")).toHaveCSS("outline-style", "solid");
+  for (const summary of await rows.locator("summary").all()) {
+    expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
 });
 

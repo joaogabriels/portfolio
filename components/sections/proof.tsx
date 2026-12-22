@@ -18,7 +18,7 @@ export function Proof() {
       <div data-reveal className="flex flex-col gap-14">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div className="flex flex-[1_1_520px] flex-col gap-6">
-            <p className="text-[13px] font-bold tracking-[0.12em] text-deep">02 — PROVAS</p>
+            <p className="text-[13px] font-bold tracking-[0.12em] text-deep">03 — PROVAS</p>
             <h2 className="text-[clamp(48px,6vw,88px)] leading-[1.02] font-medium tracking-[-0.045em] max-sm:text-[40px]">
               Não acredita? Pode <Mark>conferir</Mark>.
             </h2>

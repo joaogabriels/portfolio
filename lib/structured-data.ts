@@ -1,11 +1,9 @@
-import { chapters, site } from "../content/site.ts";
+import { services, site } from "../content/site.ts";
 
 export function homeJsonLd(): object {
   const home = new URL("/", site.url).href;
   const person = { "@id": `${home}#pessoa` };
   const [locality, region] = site.base.split(", ");
-  // O serviço é o último capítulo da página: "Projetos freelance".
-  const offer = chapters[chapters.length - 1];
 
   return {
     "@context": "https://schema.org",
@@ -23,14 +21,13 @@ export function homeJsonLd(): object {
         sameAs: [site.github, site.linkedin],
       },
       { "@type": "WebSite", "@id": `${home}#site`, name: site.name, url: home, inLanguage: "pt-BR", publisher: person },
-      {
+      ...services.map(({ title, text }, index) => ({
         "@type": "Service",
-        "@id": `${home}#servico`,
-        name: "Projetos freelance",
-        description: offer.text,
-        serviceType: offer.tags,
+        "@id": `${home}#servico-${index + 1}`,
+        name: title,
+        description: text,
         provider: person,
-      },
+      })),
     ],
   };
 }

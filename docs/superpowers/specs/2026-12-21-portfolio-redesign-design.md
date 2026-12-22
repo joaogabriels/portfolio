@@ -42,21 +42,16 @@ O arquivo `project/Main.dc.html` do [canvas do Claude Design](https://claude.ai/
 2. **Cabeçalho:** marca, Trajetória, Projetos e "Vamos conversar".
 3. **Topo:** "Olá, eu sou João Evangelista.", função, dois botões e a esfera. Ao rolar, ela se abre em facetas. Os rótulos da esfera são Front-end, Back-end e Infraestrutura.
 4. **01, Trajetória:** frase de atuação, resumo e os dados Base, Na área desde e Hoje. "Projetos: quantidade" sai, porque não há número confirmado.
-5. **Cinco capítulos** com numeral ASCII e diagrama, animados pela rolagem:
+5. **Trajetória em lista:** cinco experiências separadas por fio fino, com numeral ASCII desenhado pela rolagem, período e empresa, cargo, texto e etiquetas. Sem painéis, figuras ou tela presa:
    1. 2022–2023: estágio na GPM Tecnologia, com trabalho na Witure, produto da empresa.
-   2. 2023–2024: Analista de Sistemas Jr. na GPM Tecnologia, incluindo o Notificações Inteligentes, outro produto da empresa.
-   3. 2024–2026: primeira passagem pela Pro Apps e depois Onfly, também como funcionário, onde entrou como Front-end Jr. III e foi promovido a Full-stack Jr. III.
-   4. 2026: Tech Lead na Pro Apps.
-   5. Próximo capítulo: projetos como freelancer.
-   João não tem fotos. No espaço delas entra um diagrama em ASCII sobre o mesmo painel azul arredondado, com a mesma animação de revelação do canvas:
-   1. Uma tela com gráfico e balões de chat.
-   2. Um site antigo dando lugar a um novo.
-   3. Um núcleo ligado a vários conectores.
-   4. Uma base que sustenta web, app, API e dados.
-   5. Uma janela vazia com cursor, à espera da ideia do cliente.
-6. **02, Provas:** GitHub, LinkedIn, currículo e três projetos. O bloco de depoimento só entra quando existir um depoimento real autorizado.
-7. **03, Contato:** "Tem um projeto em mente?" com `mailto:` correto e o endereço visível.
-8. **Rodapé:** links e o monumento da Praça Milton Campos, em Betim, em ASCII.
+   2. 2023–2024: Analista de sistemas na GPM Tecnologia, incluindo o Notificações Inteligentes, outro produto da empresa.
+   3. 2024–2025: primeira passagem pela Pro Apps.
+   4. 2025–2026: Onfly, onde entrou como front-end e foi promovido a full-stack.
+   5. Desde 2026: Tech Lead na Pro Apps.
+6. **02, Serviços:** "O que eu faço", quatro linhas em `details` nativo, a primeira aberta.
+7. **03, Provas:** GitHub, LinkedIn, currículo e três projetos. O bloco de depoimento só entra quando existir um depoimento real autorizado.
+8. **04, Contato:** "Tem um projeto em mente?" com `mailto:` correto e o endereço visível.
+9. **Rodapé:** links e o monumento da Praça Milton Campos, em Betim, em ASCII.
 
 ## Projetos
 
@@ -93,7 +88,7 @@ Entra em uma segunda entrega, em `/interesses`, porque todo o conteúdo ainda é
 - shadcn para botões e etiquetas, com os tokens do design. Não criar componentes sem uso.
 - Textos e dados em um único arquivo tipado, usado pela página e pelos dados estruturados.
 - Páginas em Server Components. Os desenhos ASCII ficam em módulos TypeScript sem React, com partes comuns compartilhadas e um componente cliente pequeno para montá-los.
-- GSAP com ScrollTrigger substitui o cálculo manual de rolagem do topo e dos capítulos. Carrega depois do conteúdo.
+- GSAP com ScrollTrigger substitui o cálculo manual de rolagem do topo e da revelação dos desenhos. Carrega depois do conteúdo.
 - O granulado vira uma textura pequena repetida, em vez de um filtro SVG sobre a página inteira.
 - Canvas pausa fora da tela e com a aba oculta.
 
@@ -107,8 +102,8 @@ Entra em uma segunda entrega, em `/interesses`, porque todo o conteúdo ainda é
 
 ## Adaptações permitidas em relação ao canvas
 
-- Celular: cabeçalho em uma linha, textos e canvas redimensionados, capítulos sem fixação na tela.
-- Movimento reduzido: sem abertura, esfera parada e capítulos já visíveis.
+- Celular: cabeçalho em uma linha, textos e canvas redimensionados, trajetória empilhada.
+- Movimento reduzido: sem abertura, esfera parada e conteúdo já visível.
 - Botão discreto para pausar as animações contínuas, exigência de acessibilidade.
 - Contraste corrigido onde ficar abaixo de WCAG AA.
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { chapters, site } from "../content/site.ts";
+import { services, site } from "../content/site.ts";
 import { homeJsonLd, jsonLdString } from "./structured-data.ts";
 
 test("jsonLdString não deixa o conteúdo fechar o script", () => {
@@ -13,8 +13,8 @@ test("jsonLdString não deixa o conteúdo fechar o script", () => {
 
 test("JSON-LD repete os dados de content/site.ts", () => {
   const graph = (homeJsonLd() as { "@graph": Record<string, unknown>[] })["@graph"];
-  const [person, website, service] = graph;
-  assert.deepEqual(graph.map((node) => node["@type"]), ["Person", "WebSite", "Service"]);
+  const [person, website, ...offers] = graph;
+  assert.deepEqual(graph.map((node) => node["@type"]), ["Person", "WebSite", ...services.map(() => "Service")]);
   assert.equal(person.name, site.name);
   assert.equal(person.jobTitle, site.role);
   assert.equal(person.description, site.summary);
@@ -22,8 +22,7 @@ test("JSON-LD repete os dados de content/site.ts", () => {
   assert.deepEqual(person.sameAs, [site.github, site.linkedin]);
   assert.deepEqual(person.knowsAbout, site.areas);
   assert.equal(website.name, site.name);
-  assert.equal(service.description, chapters.at(-1)?.text);
-  assert.deepEqual(service.serviceType, chapters.at(-1)?.tags);
-  assert.deepEqual(service.provider, { "@id": person["@id"] });
+  assert.deepEqual(offers.map(({ name, description }) => [name, description]), services.map(({ title, text }) => [title, text]));
+  for (const offer of offers) assert.deepEqual(offer.provider, { "@id": person["@id"] });
   assert.ok(!("telephone" in person));
 });

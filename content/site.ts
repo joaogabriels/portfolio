@@ -1,5 +1,5 @@
-export type DiagramId = "laptop" | "branches" | "hub" | "rebuild" | "settle";
-export type Chapter = { period: string; title: string; text: string; tags: string[]; diagram: DiagramId; diagramLabel: string };
+export type Entry = { title: string; text: string; tags: string[] };
+export type Experience = Entry & { period: string };
 export type Project = { slug: string; title: string; year: string; summary: string; problem: string; built: string[]; role: string; stack: string[]; cover: string; coverAlt: string };
 
 export const site = {
@@ -15,49 +15,62 @@ export const site = {
   current: "Tech Lead · Pro Apps",
   areas: ["Front-end", "Back-end", "Infraestrutura"],
   summary:
-    "Comecei no front-end em 2022. Hoje trabalho no sistema inteiro: a tela, as regras do negócio, as integrações e o servidor.",
+    "Sou desenvolvedor full-stack e trabalho com produtos digitais desde 2022. Comecei pelo front-end e hoje cuido também das regras de negócio, das integrações e do servidor.",
 };
 
-export const chapters: Chapter[] = [
+export const experiences: Experience[] = [
   {
     period: "mai 2022 – mar 2023 · GPM Tecnologia",
-    title: "O começo",
-    text: "Entrei como estagiário enquanto cursava Sistemas de Informação na PUC Minas. Fiz dashboards, chat em tempo real e checkout, parte disso na Witure, um produto da empresa.",
-    tags: ["Next.js", "Mantine", "Checkout"],
-    diagram: "laptop",
-    diagramLabel: "Notebook aberto",
+    title: "Estagiário de desenvolvimento",
+    text: "Desenvolvi dashboards, chat em tempo real e checkout em Next.js, com integração a meios de pagamento. Também ajudei a construir o design system em Mantine. Parte desse trabalho foi na Witure, produto da empresa.",
+    tags: ["Next.js", "React", "Mantine"],
   },
   {
     period: "mar 2023 – dez 2024 · GPM Tecnologia",
-    title: "Do estágio ao time",
-    text: "Virei Analista de Sistemas Jr. Migrei o site principal de WordPress para Nuxt 3, trabalhei com rastreamento de eventos e e-commerce e mantive o Notificações Inteligentes, outro produto da casa.",
+    title: "Analista de sistemas",
+    text: "Migrei o site principal de WordPress para Nuxt 3, com foco em SEO e desempenho. Criei o rastreamento de navegação e eventos em Node.js, desenvolvi carrinho e checkout e mantive o Notificações Inteligentes, outro produto da casa.",
     tags: ["Nuxt 3", "Node.js", "Cypress"],
-    diagram: "branches",
-    diagramLabel: "Ramificação que volta à linha principal",
   },
   {
-    period: "dez 2024 – mar 2026 · Pro Apps e Onfly",
-    title: "Do front-end ao full-stack",
-    text: "Fiz projetos de clientes na Pro Apps e segui para a Onfly. Entrei pelo front-end e fui promovido a full-stack construindo o Onfly Connect, que integra a plataforma a ERPs.",
+    period: "dez 2024 – mar 2025 · Pro Apps",
+    title: "Desenvolvedor de software",
+    text: "Desenvolvi projetos para clientes com Next.js e React, integrando as telas às APIs. Padronizei componentes, corrigi bugs e melhorei o desempenho de sistemas em produção.",
+    tags: ["Next.js", "React"],
+  },
+  {
+    period: "mar 2025 – mar 2026 · Onfly",
+    title: "Desenvolvedor full-stack",
+    text: "Entrei como front-end e trabalhei no Onfly Connect, que integra a Onfly a ERPs: primeiro nas telas em Vue, depois nas APIs em NestJS e Fastify. Fui promovido a full-stack em 2026.",
     tags: ["Vue 3", "NestJS", "Fastify"],
-    diagram: "hub",
-    diagramLabel: "Núcleo ligado a oito peças",
   },
   {
     period: "Desde abr 2026 · Pro Apps",
     title: "Tech Lead",
-    text: "Voltei à Pro Apps para liderar a parte técnica sem parar de programar. Defino arquitetura, reviso código e falo com clientes em produtos com pagamentos, notas fiscais, rastreamento e WhatsApp.",
-    tags: ["Laravel", "React", "NestJS"],
-    diagram: "rebuild",
-    diagramLabel: "Árvore de módulos",
+    text: "Defino arquitetura, reviso código, falo com clientes e continuo programando. São plataformas com pagamentos, notas fiscais, rastreamento de veículos e atendimento por WhatsApp. Algumas começaram do zero, outras assumi de times existentes.",
+    tags: ["Laravel", "NestJS", "React"],
+  },
+];
+
+export const services: Entry[] = [
+  {
+    title: "Sistemas sob medida",
+    text: "Painéis, cadastros, permissões, cobrança e relatórios para a rotina da empresa. Cuido da modelagem, da interface, da API e da publicação.",
+    tags: ["Laravel", "NestJS", "React", "PostgreSQL"],
   },
   {
-    period: "Próximo capítulo · Projetos freelance",
-    title: "O seu projeto",
-    text: "Quero trabalhar com quem tem um problema para resolver, do primeiro rascunho ao sistema no ar.",
-    tags: ["Sites", "Sistemas", "Integrações"],
-    diagram: "settle",
-    diagramLabel: "Peças soltas que se organizam em torno de um núcleo",
+    title: "Sites e aplicativos",
+    text: "Sites rápidos e bem indexados, aplicações web e apps para celular, da interface à publicação.",
+    tags: ["Next.js", "Nuxt", "React Native"],
+  },
+  {
+    title: "Integrações",
+    text: "Conexão com meios de pagamento, notas fiscais, WhatsApp, ERPs e rastreadores, com filas e novas tentativas quando algo falha.",
+    tags: ["APIs", "Webhooks", "RabbitMQ"],
+  },
+  {
+    title: "Sistemas que já existem",
+    text: "Assumo, corrijo ou migro sistemas em uso, incluindo o banco de dados.",
+    tags: ["PHP", "Laravel", "Migração de dados"],
   },
 ];
 

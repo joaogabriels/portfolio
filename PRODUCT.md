@@ -6,7 +6,7 @@ Apresentar João Evangelista, desenvolvedor full-stack, e levar clientes em pote
 
 ## O que o site tem
 
-- Página inicial: topo, trajetória em capítulos, provas, contato e rodapé.
+- Página inicial: topo, trajetória, serviços, provas, contato e rodapé.
 - Uma página por projeto em `/projetos/[slug]`.
 - Currículo em PDF, metadados, JSON-LD, `sitemap.xml` e `robots.txt`.
 

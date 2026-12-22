@@ -6,6 +6,7 @@ A fonte visual é `docs/design/reference/index.html` (abre direto no navegador).
 
 - Cores: `#f5fbff`, `#05263d`, `#345c79`, `#0e96f9`, `#0069b4`, `#ddf0fd`.
 - Archivo para texto e JetBrains Mono para os desenhos ASCII, por `next/font`.
+- Trajetória e serviços são listas separadas por fio fino (`ink` a 14%), sem painéis nem figuras, na linguagem de cesaroeduardo.com.
 
 ## Decisões
 

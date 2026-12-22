@@ -19,7 +19,7 @@ export function Career() {
         </h2>
         <div className="flex flex-wrap items-start gap-x-20 gap-y-8">
           <p className="flex-[1.4_1_420px] text-[22px] leading-[34px]">
-            {site.summary} Abaixo, a história desde o começo.
+            {site.summary}
           </p>
           <dl className="grid flex-[1_1_300px] grid-cols-2 gap-x-8 gap-y-7">
             {facts.map(([term, value]) => (
