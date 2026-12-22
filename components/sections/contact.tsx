@@ -4,7 +4,7 @@ import { Mark } from "@/components/mark";
 import { Button } from "@/components/ui/button";
 import { site } from "@/content/site";
 
-export function Contact({ label = "04 — CONTATO" }: Readonly<{ label?: string }>) {
+export function Contact({ label = "05 — CONTATO" }: Readonly<{ label?: string }>) {
   return (
     <section id="contato" className="relative z-[1] mx-auto max-w-[1200px] px-10 pt-[200px] pb-40 max-sm:px-5">
       <div data-reveal className="flex flex-col items-center gap-8 text-center">

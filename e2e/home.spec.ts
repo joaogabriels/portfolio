@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { experiences, projects, services, site } from "../content/site.ts";
+import { experiences, projects, recommendations, services, site } from "../content/site.ts";
 
 test.use({ javaScriptEnabled: false });
 
@@ -12,6 +12,14 @@ test("conteúdo da home presente sem JavaScript", async ({ page }) => {
 
   for (const { title } of [...experiences, ...services, ...projects]) {
     await expect(page.getByRole("heading", { level: 3, name: title, exact: true })).toBeVisible();
+  }
+
+  const quotes = page.locator("#recomendacoes figure");
+  await expect(quotes).toHaveCount(recommendations.length);
+  for (const [index, { name, text }] of recommendations.entries()) {
+    await expect(quotes.nth(index).locator("figcaption")).toContainText(name);
+    await expect(quotes.nth(index).locator("blockquote p")).toHaveText(text);
+    await expect(quotes.nth(index)).toBeVisible();
   }
 
   await expect(page.locator("#contato a[href^='mailto:']")).toHaveAttribute("href", `mailto:${site.email}`);

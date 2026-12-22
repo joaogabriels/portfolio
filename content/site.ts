@@ -74,6 +74,28 @@ export const services: Entry[] = [
   },
 ];
 
+export const recommendations = [
+  {
+    name: "Danniel Magno Pereira",
+    role: "Líder de Engenharia",
+    relation: "Foi meu líder direto na Witure",
+    text: [
+      "Fui líder direto do João no Witure, onde ele foi o meu primeiro contratado. Ele entrou como estagiário de front-end e, mesmo assim, tinha um nível de autonomia absurdo.",
+      "Eu delegava tarefas a ele com total confiança: sabia que sairiam com qualidade e no prazo. Ele é talentoso, dedicado e entregava tudo o que eu pedia.",
+      "Um tempo depois, ele também passou pela Onfly, onde eu atuava, embora em times diferentes. Foi legal acompanhar a evolução dele até Tech Lead. Recomendo o João sem ressalvas para qualquer time que precise de alguém com autonomia, comprometimento e capacidade de entrega.",
+    ],
+  },
+  {
+    name: "Matheus Magalhães",
+    role: "Desenvolvedor full-stack",
+    relation: "Trabalhou na minha equipe",
+    text: [
+      "Bem dedicado, ótimo líder e bem didático. Aprendi muito com ele e tenho certeza que irá contribuir muito em qualquer empresa.",
+      "Lidou bem em condições adversas em uma software house, trabalhando com tecnologias novas e mantendo contato de perto com os clientes ao mesmo tempo avaliando as entregas para manter uma boa qualidade.",
+    ],
+  },
+];
+
 export const projects: Project[] = [
   {
     slug: "marketplace-veterinario",

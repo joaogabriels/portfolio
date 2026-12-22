@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { experiences, projects, services, site } from "./site.ts";
+import { experiences, projects, recommendations, services, site } from "./site.ts";
 
-const all = JSON.stringify({ site, experiences, services, projects });
+const all = JSON.stringify({ site, experiences, services, projects, recommendations });
 
 test("sem placeholder nem dado proibido", () => {
   assert.doesNotMatch(all, /(\+55|\(?31\)?)\s?9?\d{4}|mgail|\[(Ano|Seu|Sua|Área|Resultado)/i);

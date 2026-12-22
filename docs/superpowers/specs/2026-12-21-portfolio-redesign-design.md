@@ -49,9 +49,10 @@ O arquivo `project/Main.dc.html` do [canvas do Claude Design](https://claude.ai/
    4. 2025–2026: Onfly, onde entrou como front-end e foi promovido a full-stack.
    5. Desde 2026: Tech Lead na Pro Apps.
 6. **02, Serviços:** "O que eu faço", quatro linhas em `details` nativo, a primeira aberta.
-7. **03, Provas:** GitHub, LinkedIn, currículo e três projetos. O bloco de depoimento só entra quando existir um depoimento real autorizado.
-8. **04, Contato:** "Tem um projeto em mente?" com `mailto:` correto e o endereço visível.
-9. **Rodapé:** links e o monumento da Praça Milton Campos, em Betim, em ASCII.
+7. **03, Provas:** GitHub, LinkedIn, currículo e três projetos. 
+8. **04, Recomendações:** "Quem já trabalhou comigo", duas recomendações reais e autorizadas em um cartão de vidro, sem foto, carrossel ou JSON-LD de avaliação.
+9. **05, Contato:** "Tem um projeto em mente?" com `mailto:` correto e o endereço visível.
+10. **Rodapé:** links e o monumento da Praça Milton Campos, em Betim, em ASCII.
 
 ## Projetos
 
