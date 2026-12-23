@@ -51,15 +51,18 @@ export function Screen({ shot }: Readonly<{ shot: Shot }>) {
 // As telas do projeto aberto: as do sistema ocupam meia largura, as do app um quarto.
 export function Shots({ shots }: Readonly<{ shots: Shot[] }>) {
   return (
-    <ul className="grid grid-cols-2 items-start gap-x-6 gap-y-10 lg:grid-cols-4">
-      {shots.map((shot) => (
-        <li key={shot.src} className={shot.phone ? undefined : "col-span-2"}>
-          <figure className="flex flex-col gap-3">
-            <Screen shot={shot} />
-            <figcaption className="text-sm leading-5 text-soft">{shot.caption}</figcaption>
-          </figure>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-6">
+      <ul className="grid grid-cols-2 items-start gap-x-6 gap-y-10 lg:grid-cols-4">
+        {shots.map((shot) => (
+          <li key={shot.src} className={shot.phone ? undefined : "col-span-2"}>
+            <figure className="flex flex-col gap-3">
+              <Screen shot={shot} />
+              <figcaption className="text-sm leading-5 text-soft">{shot.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm leading-5 text-soft">As telas mostram dados fictícios, não os dados reais dos clientes.</p>
+    </div>
   );
 }
