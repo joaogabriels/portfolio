@@ -9,9 +9,8 @@ export function Services() {
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_2fr]">
         <h2 className="text-title font-medium lg:sticky lg:top-24 lg:self-start">O que eu faço</h2>
         {/* A lista termina no texto do último serviço, sem fio nem respiro depois: o título solta junto com ele. */}
-        <div className="swipe-track" style={{ "--n": services.length } as React.CSSProperties}>
-          <div className="swipe-pin">
-        <SwipeHint driven list="lista-servicos" count={services.length} />
+        <div>
+          <SwipeHint list="lista-servicos" count={services.length} />
         <ul id="lista-servicos" className="rows swipe divide-y divide-ink/14 border-t border-ink/14">
           {services.map((service) => (
             <li key={service.title} className="py-12 last:pb-0 max-sm:py-8">
@@ -23,7 +22,6 @@ export function Services() {
             </li>
           ))}
         </ul>
-          </div>
         </div>
       </div>
     </section>

@@ -337,25 +337,3 @@ html.intro .intro-cover {
     transform: none;
   }
 }
-
-/* Fila presa: fica parada na tela e anda para o lado enquanto a página rola (components/swipe-hint.tsx). A trilha
-   reserva em altura o percurso da fila, já no CSS, para a página não mudar de tamanho depois de carregar. Sem
-   JavaScript (sem html.motion) ou com movimento reduzido, a fila só se arrasta com o dedo. */
-@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
-  /* Um bloco depois da fila, e não padding: o sticky só corre dentro da área de conteúdo do pai. */
-  html.motion .swipe-track::after {
-    --item: calc(0.84 * (100vw - 2.5rem));
-    content: "";
-    display: block;
-    height: calc(var(--n) * var(--item) + (var(--n) - 1) * 1.5rem - (100vw - 2.5rem));
-  }
-
-  html.motion .swipe-pin {
-    position: sticky;
-    top: 22vh; /* mais para o meio da tela: a fila é baixa e, colada no topo, sobraria um vazio embaixo */
-  }
-
-  html.motion .swipe-pin .swipe {
-    scroll-snap-type: none;
-  }
-}

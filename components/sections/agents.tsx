@@ -25,9 +25,8 @@ export function Agents() {
           <div data-ascii="robot" className="h-[360px] max-sm:h-[280px]">
             <AsciiCanvas piece="robot" label="Busto de robô em 3D desenhado em caracteres ASCII, virando a cabeça de um lado para o outro" />
           </div>
-          <div className="swipe-track" style={{ "--n": agents.steps.length } as React.CSSProperties}>
-            <div className="swipe-pin">
-          <SwipeHint driven list="passos-agentes" count={agents.steps.length} />
+          <div>
+            <SwipeHint list="passos-agentes" count={agents.steps.length} />
           <ol id="passos-agentes" className="rows swipe divide-y divide-ink/14 border-y border-ink/14">
             {agents.steps.map((step, index) => (
               <li key={step.title} data-reveal className="grid grid-cols-[3rem_1fr] gap-x-4 py-6">
@@ -41,7 +40,6 @@ export function Agents() {
               </li>
             ))}
           </ol>
-            </div>
           </div>
         </div>
       </div>
