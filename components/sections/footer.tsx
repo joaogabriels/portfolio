@@ -39,7 +39,7 @@ export function Footer() {
           <div className="flex max-w-[380px] flex-[1_1_300px] flex-col gap-2">
             <p className="text-xl font-medium">{site.name}</p>
             <p className="text-base text-soft">
-              {site.role} em Betim. Aberto a projetos e a boas conversas.
+              {site.role} em Betim, na Grande Belo Horizonte. Aberto a projetos de todo o Brasil e a boas conversas.
             </p>
           </div>
           <div className="flex flex-wrap gap-x-16 gap-y-10">

@@ -13,14 +13,15 @@ test("jsonLdString não deixa o conteúdo fechar o script", () => {
 
 test("JSON-LD repete os dados de content/site.ts", () => {
   const graph = (homeJsonLd() as { "@graph": Record<string, unknown>[] })["@graph"];
-  const [person, website, ...offers] = graph;
-  assert.deepEqual(graph.map((node) => node["@type"]), ["Person", "WebSite", ...services.map(() => "Service")]);
+  const [person, website, profile, ...offers] = graph;
+  assert.deepEqual(graph.map((node) => node["@type"]), ["Person", "WebSite", "ProfilePage", ...services.map(() => "Service")]);
   assert.equal(person.name, site.name);
   assert.equal(person.jobTitle, site.role);
   assert.equal(person.description, site.summary);
   assert.equal(person.email, `mailto:${site.email}`);
   assert.deepEqual(person.sameAs, [site.github, site.linkedin]);
-  assert.deepEqual(person.knowsAbout, site.areas);
+  assert.deepEqual(person.knowsAbout, [...site.areas, ...site.skills]);
+  assert.deepEqual(profile.mainEntity, { "@id": person["@id"] });
   assert.equal(website.name, site.name);
   assert.deepEqual(offers.map(({ name, description }) => [name, description]), services.map(({ title, text }) => [title, text]));
   for (const offer of offers) assert.deepEqual(offer.provider, { "@id": person["@id"] });
