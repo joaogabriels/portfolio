@@ -47,3 +47,18 @@ Medição de 2026-12-23, depois da luz em WebGL (mesma máquina, quatro execuç�
 Depois de adiar o three.js para depois da abertura e de qualquer toque ou rolagem (mesmo dia, quatro execuções): desempenho de 90 a 95 (mediana 94), TBT de 260 a 420 ms, CLS 0, LCP 0,9 s. As duas tarefas do three.js continuam existindo, mas caem com a página ociosa, fora da janela medida.
 
 Na medição de 2026-12-21 a página inicial não atingia a meta de desempenho (90). Restavam duas tarefas longas, do documento e do react-dom. A página de projeto não foi medida de novo (antes: desempenho 95, TBT 243 ms). Repetir em máquina ociosa ou no PageSpeed depois da publicação.
+
+## Agenda do contato
+
+`/api/agenda` roda como função na Vercel; o resto do site continua estático. Sem as variáveis da Google, a rota responde 503 e o contato mostra só o e-mail.
+
+| Variável | Para quê |
+| --- | --- |
+| `GOOGLE_CLIENT_EMAIL` | E-mail da conta de serviço do Google Cloud (API Google Calendar ativada). |
+| `GOOGLE_PRIVATE_KEY` | Chave privada da conta de serviço, com `\n` no lugar das quebras de linha. |
+| `GOOGLE_CALENDAR_ID` | Agenda lida e escrita; compartilhar com o e-mail da conta de serviço, com permissão para alterar eventos. |
+| `RESEND_API_KEY` | Opcional. Avisa o `site.email` a cada pedido. |
+| `RESEND_FROM` | Opcional. Remetente de um domínio verificado no Resend, como `Portfólio <contato@dominio>`. |
+| `NEXT_PUBLIC_WHATSAPP` | Opcional. Número com DDI, só dígitos; mostra o botão do WhatsApp. Lida no build. |
+
+Horários: segunda a sexta, 9h às 18h de Brasília, do dia seguinte até 14 dias (`lib/booking.ts`). O pedido vira evento provisório, que já tira o horário da lista. Nenhuma dessas variáveis entra no repositório.
