@@ -1,33 +1,35 @@
-// Porte de docs/design/reference/index.html; as fórmulas são as da referência.
-
+// Cada quadro: cena 3D (solid.ts), amostras de tinta e o caractere cuja forma mais se parece com cada célula.
+import { raster, type Mesh, type View } from "./solid.ts";
 import type { Request } from "./worker";
 
-export type Frame = { t: number; progress: number };
+// pointer: posição no canvas e força (0..1) do cursor sobre os caracteres.
+// draw: fração já desenhada na entrada da capa (0..1).
+// tap: cliques no canvas (n), o instante do último (at, no relógio de t) e o giro que eles somaram (spin, em radianos).
+export type Frame = { t: number; progress: number; draw?: number; pointer?: { x: number; y: number; k: number }; tap?: { n: number; at: number; spin: number } };
 
 export type Piece = {
   fps: number;
   progress?: number; // valor inicial de Frame.progress
-  draw(g: CanvasRenderingContext2D, w: number, h: number, f: Frame): void; // imagem de luminância
+  scene(w: number, h: number, f: Frame): { mesh: Mesh; view: View; reveal?: number };
   overlay?(ctx: CanvasRenderingContext2D, w: number, h: number, f: Frame): void; // rótulos e anel
-  options?(f: Frame): { seed?: number; reveal?: number; gain?: number; solid?: number };
 };
 
 export type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-export const CW = 7;
-export const CH = 11;
-const PX = 10;
-const RAMP = " .,:;-~=+*xoO#%@";
-const CHARS = RAMP + "|/\\_^";
+export const CW = 5;
+export const CH = 9;
+const PX = 8;
+const WEIGHT = 600;
+export const CHARS = " .`',:;-_~\"^!=+<>/\\|()icvxoX*%&#$80@";
+const RAMP = " .:;+*oxX#%&@"; // só estes nas áreas lisas
+const LEVELS = 32; // tons de cor
+// Amostras por célula: 2 colunas e 3 linhas.
+const SX = 2;
+const SY = 3;
 
 export function hash(x: number, y: number, s: number) {
   const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
   return n - Math.floor(n);
-}
-
-export function gray(v: number) {
-  const c = Math.round(Math.max(0, Math.min(1, v)) * 255);
-  return `rgb(${c},${c},${c})`;
 }
 
 export function smoothstep(a: number, b: number, x: number) {
@@ -35,18 +37,50 @@ export function smoothstep(a: number, b: number, x: number) {
   return k * k * (3 - 2 * k);
 }
 
-const isEdge = (d: number, gx: number, gy: number) => Math.hypot(gx, gy) / 4 > 0.2 && d > 0.06;
-
-// lum: 1 é o fundo branco; gx/gy: Sobel da luminância.
-export function glyphFor(lum: number, gx: number, gy: number): string {
-  const d = 1 - lum;
-  if (isEdge(d, gx, gy)) {
-    let o = (Math.atan2(gy / CH, gx / CW) * 180) / Math.PI + 90;
-    o = ((o % 180) + 180) % 180;
-    return o < 22.5 || o >= 157.5 ? "-" : o < 67.5 ? "\\" : o < 112.5 ? "|" : "/";
+// shapes: 6 coberturas (0..1) por caractere, uma por região da célula. A densidade pesa mais que a forma: tons lisos
+// seguem uma rampa contínua e, na silhueta, vence o caractere que acompanha o contorno.
+export function nearest(shapes: ArrayLike<number>, target: ArrayLike<number>) {
+  let best = 0;
+  let least = Infinity;
+  for (let i = 0; i < shapes.length; i += 6) {
+    let form = 0;
+    let mean = 0;
+    for (let k = 0; k < 6; k++) {
+      const d = shapes[i + k] - target[k];
+      form += d * d;
+      mean += d / 6;
+    }
+    const cost = form + 24 * mean * mean;
+    if (cost < least) {
+      least = cost;
+      best = i / 6;
+    }
   }
-  if (d < 0.035) return " ";
-  return RAMP[Math.max(1, Math.min(RAMP.length - 1, Math.round(d * (RAMP.length - 1))))];
+  return best;
+}
+
+// Comparar todos os caracteres a cada célula custaria caro: tons lisos têm 64 passos e as silhuetas, 10 por região.
+const tables = new WeakMap<Float32Array, { flat: Uint8Array; form: Uint8Array }>();
+
+function pick(shapes: Float32Array, cell: Float32Array) {
+  let table = tables.get(shapes);
+  if (!table) {
+    const mean = (i: number) => shapes.subarray(i * 6, i * 6 + 6).reduce((a, b) => a + b) / 6;
+    const ramp = [...RAMP].map((c) => CHARS.indexOf(c)).map((i) => [i, mean(i)]);
+    const flat = Uint8Array.from({ length: 64 }, (_, i) => ramp.reduce((a, b) => (Math.abs(b[1] - i / 63) < Math.abs(a[1] - i / 63) ? b : a))[0]);
+    tables.set(shapes, (table = { flat, form: new Uint8Array(1e6).fill(255) }));
+  }
+  let low = 1, high = 0, sum = 0, key = 0;
+  for (let k = 0; k < 6; k++) {
+    const v = Math.min(1, cell[k]);
+    low = Math.min(low, v);
+    high = Math.max(high, v);
+    sum += v;
+    key = key * 10 + Math.round(v * 9);
+  }
+  if (high - low < 0.15) return table.flat[Math.round((sum / 6) * 63)];
+  if (table.form[key] === 255) table.form[key] = nearest(shapes, cell.map((v) => Math.round(v * 9) / 9));
+  return table.form[key];
 }
 
 // next/font pode gerar nomes com hash, então a família vem da variável CSS.
@@ -56,11 +90,11 @@ export function fontFamily(variable: string, fallback: string) {
 }
 
 export const sans = () => fontFamily("--font-archivo", "system-ui, sans-serif");
-const mono = () => fontFamily("--font-jetbrains-mono", "ui-monospace, monospace");
+export const mono = () => fontFamily("--font-jetbrains-mono", "ui-monospace, monospace");
 
 export function fit(c: HTMLCanvasElement) {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = c.clientWidth;
+  const dpr = density(w);
   const h = c.clientHeight;
   if (!w || !h) return null;
   const W = Math.round(w * dpr);
@@ -74,127 +108,129 @@ export function fit(c: HTMLCanvasElement) {
   return { ctx, w, h, dpr };
 }
 
-export type Atlas = { canvas: CanvasImageSource; idx: Record<string, number>; dpr: number };
-const atlases = new Map<string, Atlas & { canvas: HTMLCanvasElement }>();
+// mask: opacidade de cada caractere em tw x th pixels do dispositivo.
+export type Glyphs = { mask: Uint8Array; shapes: Float32Array; tw: number; th: number; dpr: number };
+const cache = new Map<number, Glyphs>();
 
-export function atlas(cw: number, ch: number, px: number, dpr: number): Atlas & { canvas: HTMLCanvasElement } {
-  const key = `${cw}x${ch}@${px}@${dpr}`;
-  const cached = atlases.get(key);
+export function glyphs(dpr: number): Glyphs {
+  const cached = cache.get(dpr);
   if (cached) return cached;
-  const levels = 14;
+  const tw = Math.ceil(CW * dpr);
+  const th = Math.ceil(CH * dpr);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(CHARS.length * cw * dpr);
-  canvas.height = Math.ceil(levels * ch * dpr);
-  const g = canvas.getContext("2d")!;
-  g.scale(dpr, dpr);
-  g.font = `600 ${px}px ${mono()}`;
+  canvas.width = tw;
+  canvas.height = th * CHARS.length;
+  const g = canvas.getContext("2d", { willReadFrequently: true })!;
+  g.font = `${WEIGHT} ${PX * dpr}px ${mono()}`;
   g.textAlign = "center";
   g.textBaseline = "middle";
-  const idx: Record<string, number> = {};
-  for (let i = 0; i < CHARS.length; i++) idx[CHARS[i]] = i;
-  for (let l = 0; l < levels; l++) {
-    g.fillStyle =
-      l === 13 ? "rgba(245, 251, 255, 0.26)"
-      : l === 12 ? "rgba(245, 251, 255, 0.95)"
-      : l === 11 ? "rgba(5, 38, 61, 0.92)"
-      : `rgba(0, 92, 162, ${(0.26 + 0.74 * (l / 10)).toFixed(3)})`;
-    for (let i = 0; i < CHARS.length; i++) g.fillText(CHARS[i], i * cw + cw / 2, l * ch + ch / 2 + 0.5);
+  for (let i = 0; i < CHARS.length; i++) g.fillText(CHARS[i], tw / 2, i * th + th / 2 + dpr / 2);
+  const mask = Uint8Array.from({ length: tw * th * CHARS.length }, () => 0);
+  const { data } = g.getImageData(0, 0, canvas.width, canvas.height);
+  const shapes = new Float32Array(CHARS.length * 6);
+  for (let i = 0; i < mask.length; i++) {
+    mask[i] = data[i * 4 + 3];
+    const y = Math.floor(i / tw) % th;
+    shapes[Math.floor(i / (tw * th)) * 6 + Math.floor((y / th) * SY) * SX + ((i % tw) + 0.5 < tw / 2 ? 0 : 1)] += mask[i];
   }
-  const at = { canvas, idx, dpr };
-  atlases.set(key, at);
-  return at;
+  // O caractere mais denso vale tinta cheia.
+  let full = 0;
+  for (let i = 0; i < shapes.length; i += 6) full = Math.max(full, shapes.subarray(i, i + 6).reduce((a, b) => a + b) / 6);
+  for (let i = 0; i < shapes.length; i++) shapes[i] = Math.min(1, shapes[i] / full);
+  const made = { mask, shapes, tw, th, dpr };
+  cache.set(dpr, made);
+  return made;
 }
 
-const S = 2; // superamostragem
+// Do azul claro ao azul e, nas sombras, à tinta. [opacidade, cor em BGR]
+const TONES = Array.from({ length: LEVELS }, (_, i) => {
+  const k = i / (LEVELS - 1);
+  const m = Math.max(0, (k - 0.5) / 0.5);
+  return [Math.min(1, 0.45 + 1.1 * k), (Math.round(180 - 119 * m) << 16) | (Math.round(105 - 67 * m) << 8) | Math.round(5 * m)];
+});
 
 let fonts: Promise<void> | undefined;
 
 // Uma vez por página. fonts.ready não basta: nenhum texto do DOM pede a mono, então ela é carregada aqui.
 const loadFonts = () =>
-  (fonts ??= Promise.all([`600 ${PX}px ${mono()}`, `600 14px ${sans()}`, `700 14px ${sans()}`].map((font) => document.fonts.load(font)))
+  (fonts ??= Promise.all([`${WEIGHT} ${PX}px ${mono()}`, `600 14px ${sans()}`].map((font) => document.fonts.load(font)))
     .then(() => document.fonts.ready)
-    .then(() => atlases.clear()));
+    .then(() => cache.clear()));
 
 // Segundos a somar no quadro; o teto evita salto depois de uma aba travada, e prev 0 é retomada.
 export const elapsed = (prev: number, now: number) => (prev ? Math.min(100, now - prev) / 1000 : 0);
 
-function blit(
-  ctx: Context2D,
-  g: Context2D,
-  cols: number,
-  rows: number,
-  at: Atlas,
-  opt: ReturnType<NonNullable<Piece["options"]>> = {},
-) {
-  const sw = cols * S;
-  const img = g.getImageData(0, 0, cols * S, rows * S).data;
-  const L = new Float32Array(cols * rows);
+// Canvas estreito usa células menores, com o bitmap sempre a 2x, para a forma não perder resolução.
+const zoom = (w: number) => Math.max(5, Math.min(10, Math.round(w / 70))) / 10;
+const density = (w: number) => (w < 500 ? 2 : Math.min(2, window.devicePixelRatio || 1));
+
+const REACH = 110; // raio do cursor, em pixels; menor em canvas estreito
+const PUSH = 13;
+
+// Um quadro em ctx, já na escala do dpr.
+export function paint(ctx: Context2D, piece: Piece, at: Glyphs, size: { w: number; h: number }, frame: Frame) {
+  const z0 = zoom(size.w);
+  const w = size.w / z0;
+  const h = size.h / z0;
+  const cols = Math.floor(w / CW);
+  const rows = Math.floor(h / CH);
+  const W = cols * SX;
+  const scene = piece.scene(w, h, frame);
+  const { mesh, view } = scene;
+  const reveal = (scene.reveal ?? 1) * (frame.draw ?? 1);
+  const { ink, depth } = raster(mesh, view, W, rows * SY, SX / CW, SY / CH);
+  const { mask, tw, th, dpr } = at;
+  const image = ctx.createImageData(Math.round(w * dpr), Math.round(h * dpr));
+  const out = new Uint32Array(image.data.buffer);
+  const { pointer } = frame;
+  const reach = Math.min(REACH, size.w / 4) / z0;
+  const push = (PUSH * reach) / REACH;
+  const cell = new Float32Array(6);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       let sum = 0;
-      for (let j = 0; j < S; j++) {
-        for (let i = 0; i < S; i++) {
-          const k = ((y * S + j) * sw + (x * S + i)) * 4;
-          const a = img[k + 3] / 255;
-          sum += 1 - a * (1 - img[k] / 255);
+      for (let k = 0; k < 6; k++) {
+        const i = (y * SY + (k >> 1)) * W + x * SX + (k & 1);
+        const z = depth[i];
+        cell[k] = 0;
+        if (!z) continue; // papel
+        // Silhueta: a amostra que encosta em algo bem mais distante, ou no papel, leva um traço.
+        const edge = Math.min(depth[i - 1] ?? 0, depth[i + 1] ?? 0, depth[i - W] ?? 0, depth[i + W] ?? 0) < z * 0.965;
+        sum += cell[k] = edge ? Math.max(ink[i], 0.5) : ink[i];
+      }
+      if (sum < 0.05 || (reveal < 1 && hash(x, y, 9) > reveal)) continue;
+      let px = x * CW;
+      let py = y * CH;
+      if (pointer && pointer.k > 0) {
+        const dx = px + CW / 2 - pointer.x / z0;
+        const dy = py + CH / 2 - pointer.y / z0;
+        const r = Math.hypot(dx, dy);
+        if (r < reach) {
+          const f = (1 - r / reach) ** 2 * pointer.k;
+          px += (dx / (r || 1)) * f * push;
+          py += (dy / (r || 1)) * f * push;
+          for (let k = 0; k < 6; k++) cell[k] *= 1 - 0.6 * f;
+          sum *= 1 - 0.6 * f;
         }
       }
-      L[y * cols + x] = sum / (S * S);
+      const glyph = pick(at.shapes, cell);
+      if (!glyph) continue;
+      const tone = TONES[Math.round(Math.min(1, sum / 6) * (LEVELS - 1))];
+      const alpha = tone[0];
+      const color = tone[1];
+      const left = Math.round(px * dpr);
+      const top = Math.round(py * dpr);
+      for (let j = 0; j < th; j++) {
+        if (top + j < 0 || top + j >= image.height) continue;
+        for (let i = 0; i < tw; i++) {
+          const a = Math.round(mask[(glyph * th + j) * tw + i] * alpha);
+          const o = (top + j) * image.width + left + i;
+          if (a && left + i >= 0 && left + i < image.width && a > out[o] >>> 24) out[o] = (a << 24) | color;
+        }
+      }
     }
   }
-  const P = (x: number, y: number) => (x < 0 || y < 0 || x >= cols || y >= rows ? 1 : L[y * cols + x]);
-  const sx = CW * at.dpr;
-  const sy = CH * at.dpr;
-  const { seed = 0, reveal = 1, gain = 1, solid } = opt;
-  const put = (ch: string, lvl: number, x: number, y: number) =>
-    ctx.drawImage(at.canvas, at.idx[ch] * sx, lvl * sy, sx, sy, x * CW, y * CH, CW, CH);
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      let d = Math.min(1, (1 - L[y * cols + x]) * gain);
-      if (reveal < 1 && hash(x, y, 9) > reveal) continue;
-      if (solid && d > solid) {
-        ctx.fillStyle = `rgba(0, 84, 150, ${(0.78 + (0.22 * (d - solid)) / (1 - solid)).toFixed(3)})`;
-        ctx.fillRect(x * CW, y * CH, CW, CH);
-        let r = (1 - d) * 3.2;
-        if (seed && hash(x, y, seed) < 0.04) r += 0.35;
-        if (r > 0.12) put(RAMP[Math.max(1, Math.min(6, Math.round(r * 6)))], 12, x, y);
-        continue;
-      }
-      const gx = P(x + 1, y - 1) + 2 * P(x + 1, y) + P(x + 1, y + 1) - (P(x - 1, y - 1) + 2 * P(x - 1, y) + P(x - 1, y + 1));
-      const gy = P(x - 1, y + 1) + 2 * P(x, y + 1) + P(x + 1, y + 1) - (P(x - 1, y - 1) + 2 * P(x, y - 1) + P(x + 1, y - 1));
-      if (isEdge(d, gx, gy)) {
-        put(glyphFor(1 - d, gx, gy), 11, x, y);
-        continue;
-      }
-      if (d < 0.035) continue;
-      if (seed && hash(x, y, seed) < 0.05) d = Math.min(1, d + 0.08);
-      put(glyphFor(1 - d, 0, 0), Math.round(Math.min(1, d * 1.05) * 10), x, y);
-    }
-  }
-}
-
-// Um quadro: imagem de luminância em `off` e os caracteres em `ctx`, já na escala do dpr.
-export function paint(
-  ctx: Context2D,
-  off: HTMLCanvasElement | OffscreenCanvas,
-  g: Context2D,
-  piece: Piece,
-  glyphs: Atlas,
-  { w, h }: { w: number; h: number },
-  frame: Frame,
-) {
-  const cols = Math.floor(w / CW);
-  const rows = Math.floor(h / CH);
-  if (off.width !== cols * S || off.height !== rows * S) {
-    off.width = cols * S;
-    off.height = rows * S;
-  }
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, off.width, off.height);
-  g.setTransform(S / CW, 0, 0, S / CH, 0, 0);
-  piece.draw(g as CanvasRenderingContext2D, w, h, frame);
-  ctx.clearRect(0, 0, w, h);
-  blit(ctx, g, cols, rows, glyphs, piece.options?.(frame));
+  ctx.putImageData(image, 0, 0);
 }
 
 type Handle = { setProgress(p: number): void; destroy(): void };
@@ -203,12 +239,17 @@ const handles = new WeakMap<HTMLCanvasElement, Handle>();
 export const handleOf = (canvas: HTMLCanvasElement) => handles.get(canvas);
 
 // spawn vem de quem chama: aqui dentro, o worker importaria a si mesmo e o build não termina.
-export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Worker): Handle {
-  const off = document.createElement("canvas");
-  const g = off.getContext("2d", { willReadFrequently: true })!;
+// drawIn: a peça entra desenhando-se, em vez de aparecer pronta.
+export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Worker, drawIn = false): Handle {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  const pointer = { x: 0, y: 0, k: 0 };
+  let over: { x: number; y: number } | undefined;
   let progress = piece.progress ?? 0;
   let t = 0; // parado quando pausado
+  let draw = drawIn ? 0 : 1;
+  const tap = { n: 0, at: 0, spin: 0 };
+  let whirl = 0; // velocidade do giro dado pelos cliques
   let prev = 0;
   let raf = 0;
   let last = -Infinity;
@@ -218,7 +259,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
   // Com worker, o quadro volta como bitmap e só o overlay (rótulos em Archivo) é desenhado aqui.
   let worker: Worker | undefined;
   let ready = false; // worker no ar e fontes carregadas
-  let sent: Atlas | undefined;
+  let sent: Glyphs | undefined;
   let busy = false;
   let stale = false;
 
@@ -229,7 +270,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w < CW || h < CH) return;
-    const frame = { t, progress };
+    const frame = { t, progress, draw: smoothstep(0, 1, draw), pointer: { ...pointer }, tap: { ...tap } };
     if (worker) {
       if (!ready) return;
       if (busy) {
@@ -237,21 +278,17 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
         return;
       }
       busy = true;
-      const size = { w, h, dpr: Math.min(2, window.devicePixelRatio || 1) };
-      const at = atlas(CW, CH, PX, size.dpr);
-      const to = worker;
-      const request = () => to.postMessage({ type: "frame", size, frame } satisfies Request);
-      if (at === sent) return request();
-      createImageBitmap(at.canvas).then((image) => {
-        to.postMessage({ type: "atlas", atlas: { ...at, canvas: image } } satisfies Request, [image]);
-        sent = at;
-        request();
-      }, abandon);
+      const size = { w, h, dpr: density(w) };
+      const at = glyphs(size.dpr * zoom(w));
+      if (at !== sent) worker.postMessage({ type: "glyphs", glyphs: at } satisfies Request);
+      sent = at;
+      worker.postMessage({ type: "frame", size, frame } satisfies Request);
       return;
     }
     if (!local) return;
-    paint(local.ctx, off, g, piece, atlas(CW, CH, PX, local.dpr), local, frame);
+    paint(local.ctx, piece, glyphs(local.dpr * zoom(w)), local, frame);
     piece.overlay?.(local.ctx, w, h, frame);
+    canvas.dataset.drawn = "";
   };
 
   const abandon = () => {
@@ -281,6 +318,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
           f.ctx.clearRect(0, 0, f.w, f.h);
           f.ctx.drawImage(bitmap, 0, 0, bitmap.width / size.dpr, bitmap.height / size.dpr);
           piece.overlay?.(f.ctx, size.w, size.h, frame);
+          canvas.dataset.drawn = "";
         }
         bitmap.close();
         busy = false;
@@ -294,23 +332,57 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
 
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    t += elapsed(prev, now);
+    const dt = elapsed(prev, now);
+    t += dt;
+    tap.spin += whirl * dt;
+    whirl = whirl < 0.02 ? 0 : whirl * Math.exp(-dt * 2.2);
+    // A entrada só conta depois do primeiro quadro pronto.
+    if ("drawn" in canvas.dataset) draw = Math.min(1, draw + dt / 0.9);
     prev = now;
-    if (now - last < 1000 / piece.fps) return;
+    const wait = pointer.k || whirl || draw < 1 ? 1000 / 60 : 1000 / piece.fps;
+    if (now - last < wait - 4) return;
+    // O cursor chega e sai com atraso: a posição e a força se aproximam do alvo.
+    const ease = 1 - Math.exp(-Math.min(100, now - last) / 110);
     last = now;
+    if (over && !pointer.k) Object.assign(pointer, over);
+    if (over) {
+      pointer.x += (over.x - pointer.x) * ease;
+      pointer.y += (over.y - pointer.y) * ease;
+    }
+    pointer.k += ((over ? 1 : 0) - pointer.k) * ease;
+    if (!over && pointer.k < 0.01) pointer.k = 0;
     render();
   };
 
   const sync = () => {
-    const run = inView && !document.hidden && !reduce.matches && document.documentElement.dataset.motion !== "paused";
+    // flying: um projeto está abrindo ou fechando (components/project-list.tsx); o desenho espera parado, já no tamanho novo.
+    const { motion, flying } = document.documentElement.dataset;
+    const run = inView && !document.hidden && !reduce.matches && motion !== "paused" && flying === undefined;
     if (run) {
       if (!raf) raf = requestAnimationFrame(loop);
     } else {
       cancelAnimationFrame(raf);
       raf = 0;
       prev = 0;
+      pointer.k = 0;
+      if (flying !== undefined) return; // em voo o quadro atual fica; redesenhar agora forçaria o layout no clique
+      draw = 1; // parado, o desenho aparece inteiro
       render();
     }
+  };
+
+  // offsetX e offsetY já descontam a escala que a rolagem aplica ao canvas.
+  const move = (e: PointerEvent) => {
+    if (fine.matches && e.pointerType !== "touch") over = { x: e.offsetX, y: e.offsetY };
+  };
+  const leave = () => {
+    over = undefined;
+  };
+  const poke = () => {
+    tap.n++;
+    tap.at = t;
+    whirl += 5;
+    if (!raf) render(); // parado, o clique ainda troca o que depende da contagem
   };
 
   const io = new IntersectionObserver(
@@ -320,12 +392,21 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
     },
     { rootMargin: "100px 0px" },
   );
-  const ro = new ResizeObserver(render);
+  // Com um projeto em voo, o desenho no tamanho novo espera alguns quadros: o da troca de layout já está cheio.
+  let resized = 0;
+  const ro = new ResizeObserver(() => {
+    clearTimeout(resized);
+    if (document.documentElement.dataset.flying === undefined) render();
+    else resized = window.setTimeout(render, 150);
+  });
   io.observe(canvas);
   ro.observe(canvas);
   document.addEventListener("visibilitychange", sync);
   document.addEventListener("motionchange", sync);
   reduce.addEventListener("change", sync);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerleave", leave);
+  canvas.addEventListener("click", poke);
 
   loadFonts()
     .then(() => {
@@ -341,6 +422,7 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
     },
     destroy() {
       alive = false;
+      clearTimeout(resized);
       worker?.terminate();
       cancelAnimationFrame(raf);
       io.disconnect();
@@ -348,6 +430,10 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
       document.removeEventListener("visibilitychange", sync);
       document.removeEventListener("motionchange", sync);
       reduce.removeEventListener("change", sync);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerleave", leave);
+      canvas.removeEventListener("click", poke);
+      delete canvas.dataset.drawn;
       handles.delete(canvas);
     },
   };

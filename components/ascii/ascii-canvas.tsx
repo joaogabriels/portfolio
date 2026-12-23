@@ -2,26 +2,29 @@
 
 import { useEffect, useRef } from "react";
 
-type Props = { label?: string; className?: string } & (
-  | { piece: "sphere"; labels: string[] }
-  | { piece: "numeral"; n: number }
-  | { piece: "monument" }
-);
+import type { PieceName } from "@/lib/ascii/pieces";
+import type { Request } from "@/lib/ascii/worker";
 
-// Sem rótulo o canvas é decorativo.
-export function AsciiCanvas({ label, className, ...props }: Props) {
+// Sem label o canvas é decorativo e fica sobre a imagem de um projeto: com movimento reduzido, só a imagem aparece.
+// drawIn: na carga direta da página de projeto (classe "draw", do head) a capa entra desenhando-se.
+type Props = { piece: PieceName; label?: string; labels?: string[]; className?: string; drawIn?: boolean };
+
+export function AsciiCanvas({ piece, label, labels, className, drawIn }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const spec = JSON.stringify(props);
+  const names = labels?.join("|") ?? "";
+  const decorative = !label;
 
   useEffect(() => {
     const canvas = ref.current;
+    if (!canvas || (decorative && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const root = document.documentElement;
     let cancelled = false;
     let handle: { destroy(): void } | undefined;
     let cover: MutationObserver | undefined;
+    let near: IntersectionObserver | undefined;
     // Sob a abertura a esfera não se vê, e desenhá-la disputaria a thread com ela.
     const uncovered = () =>
       new Promise<void>((resolve) => {
-        const root = document.documentElement;
         if (!root.classList.contains("intro")) return resolve();
         cover = new MutationObserver(() => {
           if (root.classList.contains("intro")) return;
@@ -30,31 +33,41 @@ export function AsciiCanvas({ label, className, ...props }: Props) {
         });
         cover.observe(root, { attributeFilter: ["class"] });
       });
+    // Cada desenho tem o seu worker, criado só quando a rolagem chega perto.
+    const approached = () =>
+      new Promise<void>((resolve) => {
+        near = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            near?.disconnect();
+            resolve();
+          },
+          { rootMargin: "600px 0px" },
+        );
+        near.observe(canvas);
+      });
     const load = async () => {
-      const props = JSON.parse(spec) as Props;
-      if (props.piece === "sphere") await uncovered();
-      const [{ mount }, piece] = await Promise.all([
-        import("@/lib/ascii/engine"),
-        props.piece === "sphere"
-          ? import("@/lib/ascii/sphere").then((m) => m.createSphere(props.labels))
-          : props.piece === "numeral"
-            ? import("@/lib/ascii/numeral").then((m) => m.createNumeral(props.n))
-            : import("@/lib/ascii/monument").then((m) => m.createMonument()),
-      ]);
-      if (cancelled || !canvas) return;
-      // draw e blit da esfera saem da thread principal.
-      const spawn = props.piece === "sphere" ? () => new Worker(new URL("../../lib/ascii/worker.ts", import.meta.url)) : undefined;
-      handle = mount(canvas, piece, spawn);
+      await Promise.all([uncovered(), approached()]);
+      const [{ mount }, { pieces }] = await Promise.all([import("@/lib/ascii/engine"), import("@/lib/ascii/pieces")]);
+      if (cancelled) return;
+      const spawn = () => {
+        const worker = new Worker(new URL("../../lib/ascii/worker.ts", import.meta.url));
+        worker.postMessage({ type: "piece", name: piece } satisfies Request);
+        return worker;
+      };
+      handle = mount(canvas, pieces[piece](names ? names.split("|") : []), spawn, drawIn && root.classList.contains("draw"));
       document.dispatchEvent(new Event("asciimount"));
     };
-    // Sem o chunk o canvas fica vazio; o conteúdo não depende dele.
-    load().catch(() => {});
+    // Sem o chunk o canvas fica vazio; o conteúdo não depende dele, e a imagem da capa volta.
+    load().catch(() => root.classList.remove("draw"));
     return () => {
       cancelled = true;
+      if (drawIn) root.classList.remove("draw"); // vale só para a página em que o documento foi carregado
       cover?.disconnect();
+      near?.disconnect();
       handle?.destroy();
     };
-  }, [spec]);
+  }, [piece, names, decorative, drawIn]);
 
   return (
     <canvas

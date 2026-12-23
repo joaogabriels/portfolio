@@ -1,91 +1,61 @@
-import { gray, hash, type Piece } from "./engine";
+import type { Piece } from "./engine";
+import { bar, box, put, turn, type Mesh, type Vec } from "./solid";
+
+// Praça Milton Campos, em Betim: contorno em vigas de aço da antiga igreja matriz. Duas torres vazadas, a empena da nave
+// com a cruz e a moldura da porta, sobre uma plataforma com degraus. Medidas tiradas de foto, com a coluna valendo 7.
+const T = 0.24; // o mais fino que ainda não falha na célula ASCII
+const COLUMN = 7;
+const SIDE = 2.5; // lado do quadro no alto da torre
+const NAVE = 2.8;
+const STEEL = 0.62;
+
+// Vigas em sequência; cada uma passa meia espessura do ponto, para fechar os cantos.
+const beams = (points: Vec[], w = T): Mesh =>
+  points.slice(1).flatMap((b, i) => {
+    const a = points[i];
+    const l = Math.hypot(...b.map((v, k) => v - a[k]));
+    const over = b.map((v, k) => ((v - a[k]) / l) * w * 0.4);
+    return bar(a.map((v, k) => v - over[k]), b.map((v, k) => v + over[k]), w, w, STEEL);
+  });
+
+// As colunas ficam no lado de fora; o quadro e o telhado avançam sobre a nave.
+const tower = (side: number): Mesh => {
+  const out = side * (NAVE + SIDE), inn = side * NAVE, z = SIDE / 2, y = COLUMN;
+  const apex = [(out + inn) / 2, y + 1.75, 0];
+  const corners = [[out, y, z], [out, y, -z], [inn, y, -z], [inn, y, z]];
+  return [
+    ...beams([[out, 0, z], [out, y, z]]),
+    ...beams([[out, 0, -z], [out, y, -z]]),
+    ...beams([...corners, corners[0]]),
+    ...corners.flatMap((corner) => beams([corner, apex], T * 0.7)),
+    ...beams([apex, [apex[0], y + 2.75, 0]], 0.17),
+    ...beams([[out, T / 2, -z], [inn, T / 2, -z]], T * 0.8),
+  ];
+};
+
+const back = -SIDE / 2;
+const ridge = 6.5;
+const mesh: Mesh = [
+  ...tower(-1),
+  ...tower(1),
+  ...beams([[-NAVE, 0, back], [-NAVE, 5, back], [0, ridge, back], [NAVE, 5, back], [NAVE, 0, back]]),
+  ...beams([[0, ridge, back], [0, ridge + 1.5, back]], 0.2),
+  ...beams([[-0.45, ridge + 1.05, back], [0.45, ridge + 1.05, back]], 0.2),
+  ...beams([[-0.75, 0.1, back], [-0.75, 2.05, back], [0.75, 2.05, back], [0.75, 0.1, back]], T * 0.85),
+  ...put(box(1.9, 0.24, 0.8, 0.9), [0, 0.12, back]),
+  ...[0, 1, 2, 3].flatMap((i) => put(box(11.4 + i * 0.8, 0.24, 3.8 + i * 1, 0.97), [0, -0.12 - i * 0.24, 0.2])),
+];
+// A luz de solid.ts supõe peças de poucas unidades.
+const small: Mesh = mesh.map((f) => ({ ...f, p: f.p.map((p) => p.map((v) => v * 0.3)) }));
 
 // Frame.progress é a revelação (0..1).
 export const createMonument = (): Piece => ({
-  fps: 1000 / 70,
+  fps: 20,
   progress: 1,
-  options: ({ t, progress }) => ({ seed: Math.floor(t * 6), reveal: progress, gain: 1.1 }),
-  draw(g, w, h, { t }) {
-    const INK = gray(0.08);
-    const X = (f: number) => f * w, Y = (f: number) => f * h, S = h / 560;
-    const ground = Y(0.9);
-    g.lineCap = "butt";
-    g.lineJoin = "miter";
-    const cloud = (x: number, y: number, s: number) => {
-      g.fillStyle = gray(0.6);
-      g.fillRect(x, y, 220 * s, 10 * s);
-      g.fillRect(x + 40 * s, y - 10 * s, 130 * s, 10 * s);
-      g.fillRect(x + 70 * s, y - 20 * s, 60 * s, 10 * s);
-    };
-    const drift = (x0: number, sp: number) => ((x0 + t * sp) % (w + 600)) - 300;
-    cloud(drift(X(0.06), 6), Y(0.2), S * 0.9);
-    cloud(drift(X(0.78), 4), Y(0.32), S * 0.6);
-    g.strokeStyle = INK;
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    for (let k = 0; k < 7; k++) {
-      const sp = 22 + 14 * hash(k, 7, 2);
-      const bx = ((hash(k, 1, 2) * (w + 300) + t * sp) % (w + 300)) - 150;
-      const by = Y(0.06 + 0.2 * hash(k, 2, 2)) + Math.sin(t * 0.8 + k) * 10 * S;
-      const s = (1.5 + 0.9 * hash(k, 3, 2)) * S;
-      const flap = Math.sin(t * (7 + (k % 3)) + k * 1.7);
-      g.lineWidth = 2.6 * s;
-      g.beginPath();
-      g.moveTo(bx - 16 * s, by - 6 * s * flap);
-      g.quadraticCurveTo(bx - 7 * s, by - 9 * s * flap - 3 * s, bx, by + 2 * s);
-      g.quadraticCurveTo(bx + 7 * s, by - 9 * s * flap - 3 * s, bx + 16 * s, by - 6 * s * flap);
-      g.stroke();
-    }
-    g.lineCap = "butt";
-    g.lineJoin = "miter";
-    const L = 15 * S;
-    const beam = (x1: number, y1: number, x2: number, y2: number, lw: number) => {
-      g.strokeStyle = INK;
-      g.lineWidth = lw;
-      g.beginPath();
-      g.moveTo(x1, y1);
-      g.lineTo(x2, y2);
-      g.stroke();
-    };
-    const tower = (bx: number, tx: number, ty: number, dir: number) => {
-      beam(bx, ground, tx, ty, L);
-      const fw = 120 * S, fx = tx + dir * fw * 0.42;
-      beam(tx - L * 0.4 * dir, ty, tx + dir * fw, ty + 6 * S * dir, L * 0.8);
-      const ax = fx, ay = ty - 70 * S;
-      beam(tx, ty, ax, ay, L * 0.7);
-      beam(tx + dir * fw, ty + 6 * S * dir, ax, ay, L * 0.7);
-      beam(ax, ay + 4, ax, ay - 44 * S, 5 * S);
-      g.strokeStyle = INK;
-      g.lineWidth = L * 0.5;
-      g.beginPath();
-      g.moveTo(fx - 28 * S, ty + 10 * S);
-      g.lineTo(fx + 28 * S, ty + 10 * S);
-      g.lineTo(fx + 2 * S, ty + 52 * S);
-      g.closePath();
-      g.stroke();
-    };
-    tower(X(0.32), X(0.345), Y(0.34), 1);
-    tower(X(0.665), X(0.65), Y(0.46), 1);
-    const x0 = X(0.415), x1 = X(0.6), xs = Y(0.54), px = X(0.5075), py = Y(0.4);
-    g.strokeStyle = INK;
-    g.lineWidth = 15 * S;
-    g.beginPath();
-    g.moveTo(x0, ground);
-    g.lineTo(x0, xs);
-    g.lineTo(px, py);
-    g.lineTo(x1, xs);
-    g.lineTo(x1, ground);
-    g.stroke();
-    g.fillStyle = INK;
-    g.fillRect(px - 4 * S, py - 60 * S, 8 * S, 60 * S);
-    g.fillRect(px - 20 * S, py - 44 * S, 40 * S, 8 * S);
-    g.strokeStyle = INK;
-    g.lineWidth = 11 * S;
-    g.strokeRect(X(0.475), Y(0.7), X(0.065), ground - Y(0.7));
-    g.fillStyle = INK;
-    g.fillRect(X(0.22), ground, X(0.56), 5 * S);
-    for (const [a, b, y] of [[0.25, 0.75, 0.93], [0.28, 0.72, 0.96], [0.31, 0.69, 0.99]]) {
-      g.fillRect(X(a), Y(y), X(b - a), 4 * S);
-    }
-  },
+  // Quase sem perspectiva, para as duas torres ficarem do mesmo tamanho, como são; de três quartos e um pouco de baixo.
+  scene: (w, h, { t, progress }) => ({
+    mesh: put(small, [0, -0.52, 0], turn(-0.2, 0.5 + 0.08 * Math.sin(t * 0.3))),
+    view: { cx: w / 2, cy: h * 0.74, scale: Math.min(w / 4.4, h / 3.9), dist: 40 },
+    reveal: progress,
+  }),
 });

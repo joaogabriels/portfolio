@@ -1,7 +1,7 @@
 // Porte de drawIntro em docs/design/reference/index.html. drawIntro roda no worker e, sem ele, na thread principal.
-import { atlas, fontFamily, hash, type Context2D } from "./engine";
+import { CHARS, hash, mono, type Context2D } from "./engine";
 
-export const INTRO_MS = 2600;
+export const INTRO_MS = 1500;
 const CW = 12;
 const CH = 18;
 const PX = 13;
@@ -17,7 +17,7 @@ export type IntroAssets = {
   sh: number;
 };
 
-export const loadIntroFont = () => document.fonts.load(`600 14px ${fontFamily("--font-jetbrains-mono", "ui-monospace, monospace")}`);
+export const loadIntroFont = () => document.fonts.load(`600 14px ${mono()}`);
 
 export const sizeOf = (c: HTMLCanvasElement): Size => ({
   w: c.clientWidth,
@@ -30,8 +30,20 @@ const origin = ({ w, h, dpr }: Size, tw: number) => [(w / 2 - tw / 2 - PAD) * dp
 
 export function introAssets(size: Size): IntroAssets & { glyphs: HTMLCanvasElement; labels: HTMLCanvasElement } {
   const { dpr } = size;
-  const at = atlas(CW, CH, PX, dpr);
-  const font = `600 14px ${fontFamily("--font-jetbrains-mono", "ui-monospace, monospace")}`;
+  // Uma linha por opacidade, de 0 a 10.
+  const glyphs = document.createElement("canvas");
+  glyphs.width = Math.ceil(CHARS.length * CW * dpr);
+  glyphs.height = Math.ceil(11 * CH * dpr);
+  const a = glyphs.getContext("2d")!;
+  a.scale(dpr, dpr);
+  a.font = `600 ${PX}px ${mono()}`;
+  a.textAlign = "center";
+  a.textBaseline = "middle";
+  for (let l = 0; l <= 10; l++) {
+    a.fillStyle = `rgba(0, 105, 180, ${0.26 + 0.074 * l})`;
+    for (let i = 0; i < CHARS.length; i++) a.fillText(CHARS[i], i * CW + CW / 2, l * CH + CH / 2 + 0.5);
+  }
+  const font = `600 14px ${mono()}`;
   const labels = document.createElement("canvas");
   const g = labels.getContext("2d")!;
   g.font = font;
@@ -49,7 +61,7 @@ export function introAssets(size: Size): IntroAssets & { glyphs: HTMLCanvasEleme
     g.setTransform(dpr, 0, 0, dpr, fx, i * sh + fy);
     g.fillText("CARREGANDO  " + String(i).padStart(3, "0") + "%", PAD, 12);
   }
-  return { glyphs: at.canvas, chars: Object.keys(at.idx).length, labels, tw, sw, sh };
+  return { glyphs, chars: CHARS.length, labels, tw, sw, sh };
 }
 
 export function drawIntro(ctx: Context2D, size: Size, { glyphs, chars, labels, tw, sw, sh }: IntroAssets, ms: number) {
@@ -81,8 +93,6 @@ export function drawIntro(ctx: Context2D, size: Size, { glyphs, chars, labels, t
   if (p < 0.4) {
     ctx.fillStyle = "#f5fbff";
     ctx.fillRect(w / 2 - tw / 2 - 24, h / 2 - 26, tw + 48, 52);
-    ctx.fillStyle = "rgba(14, 150, 249, 0.30)";
-    ctx.fillRect(w / 2 - tw / 2 - 10, h / 2, tw + 20, 10);
     const [x, y] = origin(size, tw).map(Math.floor);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(labels, 0, Math.round((p / 0.4) * 100) * sh, sw, sh, x, y, sw, sh);
