@@ -12,7 +12,7 @@ async function open(page: Page, path = "/") {
   await expect(cover(page)).toBeAttached();
 }
 
-test("aparece na primeira visita, termina sozinha e não volta ao recarregar", async ({ page }) => {
+test("aparece a cada carga da home e termina sozinha", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
@@ -28,9 +28,8 @@ test("aparece na primeira visita, termina sozinha e não volta ao recarregar", a
   await expect(cover(page)).toBeHidden(gone);
   await expect(page.locator("html")).not.toHaveClass(intro);
 
-  await page.reload();
-  await expect(cover(page)).toBeHidden();
-  await expect(page.locator("html")).not.toHaveClass(intro);
+  await page.reload({ waitUntil: "commit" });
+  await expect(cover(page)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -146,19 +145,6 @@ test("some com os scripts bloqueados", async ({ page }) => {
   await open(page);
   await expect(cover(page)).toBeVisible();
   await expect(cover(page)).toBeHidden({ timeout: 4000 });
-});
-
-test("some normalmente com sessionStorage indisponível", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "sessionStorage", {
-      get() {
-        throw new Error("bloqueado");
-      },
-    });
-  });
-  await open(page);
-  await expect(cover(page)).toBeVisible();
-  await expect(cover(page)).toBeHidden(gone);
 });
 
 test("a esfera só é desenhada depois que a abertura sai", async ({ page }) => {

@@ -16,29 +16,25 @@ const jetBrainsMono = JetBrains_Mono({
 // Sem título aqui: o Next copia o título e a descrição de cada página para openGraph.
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: `${site.name} - ${site.role}`,
-  description: `${site.role} em ${site.base}. ${site.summary}`,
+  title: `${site.name} - ${site.title}`,
+  description: site.description,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
   openGraph: { type: "website", locale: "pt_BR", siteName: site.name },
   twitter: { card: "summary_large_image" },
 };
 
-// Antes da pintura: liga o layout preso à rolagem, marca a carga direta de um projeto (a capa entra desenhando-se) e decide se há abertura; qualquer entrada a encerra, mesmo antes da hidratação.
+// Antes da pintura: liga o layout preso à rolagem, marca a carga direta de um projeto (a capa entra desenhando-se) e decide se há abertura; tecla, clique de mouse ou rolagem a encerram, mesmo antes da hidratação.
 const headScript = `try {
   document.documentElement.classList.add("motion");
   if (location.pathname.startsWith("/projetos/")) document.documentElement.classList.add("draw");
   if (location.pathname === "/" && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    let seen;
-    try {
-      seen = sessionStorage.getItem("intro-seen");
-      sessionStorage.setItem("intro-seen", "1");
-    } catch {}
-    if (!seen) {
-      const root = document.documentElement;
-      root.classList.add("intro");
-      for (const type of ["keydown", "pointerdown", "wheel", "touchmove", "scroll"]) {
-        addEventListener(type, () => root.classList.remove("intro"), { capture: true, once: true, passive: true });
-      }
-    }
+    const root = document.documentElement;
+    root.classList.add("intro");
+    const end = () => root.classList.remove("intro");
+    for (const type of ["keydown", "wheel", "touchmove", "scroll"]) addEventListener(type, end, { capture: true, once: true, passive: true });
+    // No celular, encostar na tela não encerra a abertura; só rolar.
+    addEventListener("pointerdown", (event) => event.pointerType === "touch" || end(), { capture: true, passive: true });
   }
 } catch {}`;
 

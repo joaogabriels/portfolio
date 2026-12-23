@@ -12,7 +12,8 @@ const settled = (page: Page) =>
     .toBe(true);
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
+  // Sem a abertura: a classe sai antes da hidratação, e nada chega a esperar por ela.
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("intro")));
 });
 
 async function home(page: Page) {

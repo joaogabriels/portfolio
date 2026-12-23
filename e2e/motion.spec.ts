@@ -5,7 +5,8 @@ import { experiences } from "../content/site.ts";
 test.use({ viewport: { width: 1440, height: 900 } });
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
+  // Sem a abertura: a classe sai antes da hidratação, e nada chega a esperar por ela.
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("intro")));
 });
 
 const ready = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 15_000 });
