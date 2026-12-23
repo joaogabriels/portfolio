@@ -176,7 +176,7 @@ test("foco em área apagada a traz de volta", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Ver projetos" })).toBeInViewport();
 
   const contact = page.locator("#contato [data-reveal]");
-  await contact.locator("a").evaluate((a: HTMLAnchorElement) => a.focus({ preventScroll: true }));
+  await contact.locator("a").first().evaluate((a: HTMLAnchorElement) => a.focus({ preventScroll: true }));
   await expect(contact).toHaveCSS("opacity", "1");
 });
 
