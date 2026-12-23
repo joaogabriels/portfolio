@@ -1,7 +1,7 @@
 import type { Piece } from "./engine";
 import { ball, bar, circle, extrude, plate, put, turn, type Mesh } from "./solid";
 
-// Seção de agentes: busto de robô, com a cabeça virando de um lado para o outro.
+// Seção de agentes: busto de robô. A cabeça vira de um lado para o outro e, com o cursor em cima, olha para ele; o busto se arrasta e volta balançando.
 const side = turn(0, Math.PI / 2);
 const head: Mesh = [
   ...extrude(plate(1.5, 1.1, 0.28), 0.9, 1),
@@ -23,12 +23,20 @@ const body: Mesh = [
 
 export const createRobot = (): Piece => ({
   fps: 24,
-  scene: (w, h, { t }) => ({
+  drag: "spring",
+  scene: (w, h, { t, pointer, tap }) => {
+    const k = pointer?.k ?? 0;
+    const look = turn(
+      0.04 * Math.sin(t * 0.7) * (1 - k) + k * ((pointer?.y ?? 0) / h - 0.5) * 0.7,
+      0.32 * Math.sin(t * 0.45) * (1 - k) + k * (((pointer?.x ?? 0) / w - 0.5) * 1.5 + 0.3),
+    );
+    return {
     mesh: put(
-      [...put(head, [0, 0.55, 0], turn(0.04 * Math.sin(t * 0.7), 0.32 * Math.sin(t * 0.45))), ...body],
+      [...put(head, [0, 0.55, 0], look), ...body],
       [0, -0.1, 0],
-      turn(0.12, -0.3 + 0.1 * Math.sin(t * 0.3)),
+      turn(0.12 + (tap?.tilt ?? 0), -0.3 + 0.1 * Math.sin(t * 0.3) + (tap?.spin ?? 0)),
     ),
     view: { cx: w / 2, cy: h / 2, scale: Math.min(w / 4.2, h / 3.5), dist: 9 },
-  }),
+    };
+  },
 });

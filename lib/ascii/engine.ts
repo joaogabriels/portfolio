@@ -4,12 +4,14 @@ import type { Request } from "./worker";
 
 // pointer: posição no canvas e força (0..1) do cursor sobre os caracteres.
 // draw: fração já desenhada na entrada da capa (0..1).
-// tap: cliques no canvas (n), o instante do último (at, no relógio de t) e o giro que eles somaram (spin, em radianos).
-export type Frame = { t: number; progress: number; draw?: number; pointer?: { x: number; y: number; k: number }; tap?: { n: number; at: number; spin: number } };
+// tap: cliques no canvas (n), o instante do último (at, no relógio de t) e o giro que cliques e arrasto somaram, em radianos: spin para os lados, tilt para cima e para baixo.
+export type Frame = { t: number; progress: number; draw?: number; pointer?: { x: number; y: number; k: number }; tap?: { n: number; at: number; spin: number; tilt: number } };
 
 export type Piece = {
   fps: number;
   progress?: number; // valor inicial de Frame.progress
+  // A peça se arrasta: "free" continua girando e perde força; "spring" volta ao lugar balançando. Sem isso, não reage.
+  drag?: "free" | "spring";
   scene(w: number, h: number, f: Frame): { mesh: Mesh; view: View; reveal?: number };
   overlay?(ctx: CanvasRenderingContext2D, w: number, h: number, f: Frame): void; // rótulos e anel
 };
@@ -248,8 +250,9 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
   let progress = piece.progress ?? 0;
   let t = 0; // parado quando pausado
   let draw = drawIn ? 0 : 1;
-  const tap = { n: 0, at: 0, spin: 0 };
-  let whirl = 0; // velocidade do giro dado pelos cliques
+  const tap = { n: 0, at: 0, spin: 0, tilt: 0 };
+  const vel = { x: 0, y: 0 }; // velocidade do giro, em rad/s
+  let grab: { x: number; y: number; at: number; moved: number } | undefined;
   let prev = 0;
   let raf = 0;
   let last = -Infinity;
@@ -334,12 +337,20 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
     raf = requestAnimationFrame(loop);
     const dt = elapsed(prev, now);
     t += dt;
-    tap.spin += whirl * dt;
-    whirl = whirl < 0.02 ? 0 : whirl * Math.exp(-dt * 2.2);
+    if (!grab) {
+      // Solta, a peça livre gira até parar; a de mola volta ao lugar passando um pouco do ponto.
+      if (piece.drag === "free") vel.x = Math.abs(vel.x) < 0.02 ? 0 : vel.x * Math.exp(-dt * 2.2);
+      else vel.x += (-90 * tap.spin - 9 * vel.x) * dt;
+      vel.y += (-90 * tap.tilt - 9 * vel.y) * dt;
+      tap.spin += vel.x * dt;
+      tap.tilt += vel.y * dt;
+      if (piece.drag !== "free" && Math.abs(tap.spin) + Math.abs(vel.x) < 0.002) tap.spin = vel.x = 0;
+      if (Math.abs(tap.tilt) + Math.abs(vel.y) < 0.002) tap.tilt = vel.y = 0;
+    }
     // A entrada só conta depois do primeiro quadro pronto.
     if ("drawn" in canvas.dataset) draw = Math.min(1, draw + dt / 0.9);
     prev = now;
-    const wait = pointer.k || whirl || draw < 1 ? 1000 / 60 : 1000 / piece.fps;
+    const wait = pointer.k || grab || vel.x || vel.y || draw < 1 ? 1000 / 60 : 1000 / piece.fps;
     if (now - last < wait - 4) return;
     // O cursor chega e sai com atraso: a posição e a força se aproximam do alvo.
     const ease = 1 - Math.exp(-Math.min(100, now - last) / 110);
@@ -374,15 +385,38 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
   // offsetX e offsetY já descontam a escala que a rolagem aplica ao canvas.
   const move = (e: PointerEvent) => {
     if (fine.matches && e.pointerType !== "touch") over = { x: e.offsetX, y: e.offsetY };
+    if (!grab) return;
+    const dx = (e.clientX - grab.x) * 0.01, dy = (e.clientY - grab.y) * 0.006;
+    const dt = Math.max(0.008, (e.timeStamp - grab.at) / 1000);
+    const limit = piece.drag === "free" ? Infinity : 1.4;
+    tap.spin = Math.min(limit, Math.max(-limit, tap.spin + dx));
+    tap.tilt = Math.min(0.6, Math.max(-0.6, tap.tilt + dy));
+    vel.x = Math.min(12, Math.max(-12, dx / dt));
+    vel.y = Math.min(12, Math.max(-12, dy / dt));
+    grab = { x: e.clientX, y: e.clientY, at: e.timeStamp, moved: grab.moved + Math.abs(dx) + Math.abs(dy) };
   };
   const leave = () => {
     over = undefined;
   };
-  const poke = () => {
-    tap.n++;
-    tap.at = t;
-    whirl += 5;
-    if (!raf) render(); // parado, o clique ainda troca o que depende da contagem
+  const down = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    grab = { x: e.clientX, y: e.clientY, at: e.timeStamp, moved: 0 };
+    vel.x = vel.y = 0;
+    canvas.setPointerCapture(e.pointerId);
+  };
+  const up = (e: PointerEvent) => {
+    if (!grab) return;
+    // Sem arrasto é um clique: dá um empurrão. Só com mouse: no toque, um dedo que encosta para rolar não deve girar nem abrir o desenho.
+    if (grab.moved < 0.05 && e.pointerType !== "touch") {
+      tap.n++;
+      tap.at = t;
+      vel.x += piece.drag === "free" ? 5 : 7;
+      if (!raf) render(); // parado, o clique ainda troca o que depende da contagem
+    }
+    grab = undefined;
+  };
+  const drop = () => {
+    grab = undefined;
   };
 
   const io = new IntersectionObserver(
@@ -406,7 +440,13 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
   reduce.addEventListener("change", sync);
   canvas.addEventListener("pointermove", move);
   canvas.addEventListener("pointerleave", leave);
-  canvas.addEventListener("click", poke);
+  if (piece.drag) {
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", drop);
+    canvas.style.cursor = "grab";
+    canvas.style.touchAction = "pan-y"; // no toque, arrastar para os lados gira; para cima e para baixo, a página rola
+  }
 
   loadFonts()
     .then(() => {
@@ -432,7 +472,9 @@ export function mount(canvas: HTMLCanvasElement, piece: Piece, spawn?: () => Wor
       reduce.removeEventListener("change", sync);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerleave", leave);
-      canvas.removeEventListener("click", poke);
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", drop);
       delete canvas.dataset.drawn;
       handles.delete(canvas);
     },

@@ -52,9 +52,10 @@ const small: Mesh = mesh.map((f) => ({ ...f, p: f.p.map((p) => p.map((v) => v * 
 export const createMonument = (): Piece => ({
   fps: 20,
   progress: 1,
+  drag: "spring",
   // Quase sem perspectiva, para as duas torres ficarem do mesmo tamanho, como são; de três quartos e um pouco de baixo.
-  scene: (w, h, { t, progress }) => ({
-    mesh: put(small, [0, -0.52, 0], turn(-0.2, 0.5 + 0.08 * Math.sin(t * 0.3))),
+  scene: (w, h, { t, progress, tap }) => ({
+    mesh: put(small, [0, -0.52, 0], turn(-0.2 + (tap?.tilt ?? 0) * 0.5, 0.5 + 0.08 * Math.sin(t * 0.3) + (tap?.spin ?? 0))),
     view: { cx: w / 2, cy: h * 0.74, scale: Math.min(w / 4.4, h / 3.9), dist: 40 },
     reveal: progress,
   }),

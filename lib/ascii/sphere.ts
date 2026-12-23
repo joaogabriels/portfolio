@@ -2,8 +2,9 @@ import { sans, smoothstep, type Frame, type Piece } from "./engine";
 import { icosphere, project, turn, type Mesh, type Vec, type View } from "./solid";
 
 // Frame.progress é o progresso de rolagem do topo (0..1).
-// Brincadeiras escondidas: cada clique dá um giro; a cada cinco, a esfera se abre e fecha e os rótulos trocam de
-// conjunto (labels traz os seis do topo e, depois deles, os seis alternativos).
+// Brincadeiras escondidas: a esfera se arrasta e cada clique dá um giro; a cada cinco, ela se abre e fecha e os rótulos
+// passam todos a piadas, ou voltam. labels traz os seis do topo e, depois deles, as piadas: de vez em quando uma toma o
+// lugar do rótulo em destaque, e as do fim da lista saem menos.
 export const createSphere = (labels: string[]): Piece => {
   const { v, f } = icosphere();
   const nodes = [5, 0, 8, 4, 10, 6].map((i) => v[i]);
@@ -18,12 +19,18 @@ export const createSphere = (labels: string[]): Piece => {
 
   const place = (w: number, h: number, { t, progress, tap }: Frame) => ({
     view: { cx: w / 2, cy: h / 2, scale: Math.min(w * 0.36, h * 0.4), dist: 9 } satisfies View,
-    rot: turn(0.3 + 0.08 * Math.sin(t * 0.5), t * 0.22 + progress * 3 + (tap?.spin ?? 0)),
+    rot: turn(0.3 + 0.08 * Math.sin(t * 0.5) + (tap?.tilt ?? 0), t * 0.22 + progress * 3 + (tap?.spin ?? 0)),
     e: Math.max(smoothstep(0.12, 0.85, progress), tap?.n && tap.n % 5 === 0 ? 0.4 * Math.sin(Math.PI * Math.min(1, (t - tap.at) / 1.4)) : 0),
   });
 
+  const jokes = labels.slice(nodes.length);
+  const mix = (i: number) => (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
+  // O quadrado puxa o sorteio para o começo da lista.
+  const joke = (i: number) => jokes[Math.floor(mix(i) ** 2 * jokes.length)];
+
   return {
     fps: 30,
+    drag: "free",
 
     scene(w, h, frame) {
       const { view, rot, e } = place(w, h, frame);
@@ -58,7 +65,9 @@ export const createSphere = (labels: string[]): Piece => {
         ctx.globalCompositeOperation = "source-over";
         ring.forEach((p, i) => { if (p[2] >= 0 && i % 2 === 0) dot(p, 0.9); });
       }
-      const sel = Math.floor(t / 2.4) % 6;
+      const turnOf = Math.floor(t / 2.4);
+      const sel = turnOf % 6;
+      const all = Math.floor((frame.tap?.n ?? 0) / 5) % 2 === 1;
       for (let i = 0; i < nodes.length && e < 0.05; i++) {
         const p = rot(nodes[i]);
         if (p[2] < 0.12) continue;
@@ -67,8 +76,7 @@ export const createSphere = (labels: string[]): Piece => {
         ctx.globalAlpha = Math.min(1, (p[2] - 0.12) / 0.3);
         ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.2832); ctx.fillStyle = "#f5fbff"; ctx.fill();
         ctx.beginPath(); ctx.arc(x, y, on ? 6 : 4, 0, 6.2832); ctx.fillStyle = on ? "#0e96f9" : "#0069b4"; ctx.fill();
-        const set = (Math.floor((frame.tap?.n ?? 0) / 5) % 2) * nodes.length;
-        const label = labels[i + set] ?? labels[i];
+        const label = (all ? joke(i * 31 + Math.floor(turnOf / 6)) : on && mix(turnOf) < 0.2 ? joke(turnOf * 7 + 3) : undefined) ?? labels[i];
         if (label) {
           ctx.font = `${on ? "600 16px" : "500 14px"} ${sans()}`;
           ctx.textBaseline = "middle";
