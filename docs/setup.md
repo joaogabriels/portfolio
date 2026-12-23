@@ -62,3 +62,10 @@ Na medição de 2026-12-21 a página inicial não atingia a meta de desempenho (
 | `NEXT_PUBLIC_WHATSAPP` | Opcional. Número com DDI, só dígitos; mostra o botão do WhatsApp. Lida no build. |
 
 Horários: segunda a sexta, 9h às 18h de Brasília, do dia seguinte até 14 dias (`lib/booking.ts`). O pedido vira evento provisório, que já tira o horário da lista. Nenhuma dessas variáveis entra no repositório.
+
+## Busca e assistentes de IA
+
+- Título, descrição, área atendida e tecnologias ficam em `content/site.ts` (`title`, `description`, `serves`, `skills`).
+- JSON-LD em `lib/structured-data.ts`: na home, `Person`, `WebSite`, `ProfilePage` e um `Service` por serviço; em cada projeto, `CreativeWork` e `BreadcrumbList`.
+- `/llms.txt` (`app/llms.txt/route.ts`) é o resumo do site em Markdown para assistentes de IA, gerado do mesmo conteúdo.
+- A URL canônica usa `www`, que é para onde o domínio redireciona.
