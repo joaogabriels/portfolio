@@ -4,9 +4,6 @@ export type Entry = { title: string; text: string; tags: string[] };
 export type Experience = Entry & { period: string; points: string[] };
 // Print de tela com dados fictícios. phone: tela de celular, em pé.
 export type Shot = { src: string; caption: string; phone?: boolean };
-// acao: o que o agente fez por trás, com o nome da ferramenta. nota: o resumo interno, que o cliente não vê.
-export type Message = { from: "cliente" | "ia" | "acao" | "nota"; text: string; tool?: string };
-export type AgentStep = { title: string; text: string; chat?: Message[]; shot?: Shot };
 // Número medido no repositório ou nos registros do projeto, nunca estimado.
 export type Metric = { value: string; label: string };
 export type Project = {
@@ -26,7 +23,7 @@ export type Project = {
 };
 
 export const site = {
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://joaoevangelista.dev",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.joaoevangelista.dev", // com www: sem ele o domínio redireciona, e a canônica apontaria para um redirecionamento
   name: "João Evangelista",
   role: "Desenvolvedor full-stack",
   email: "joaogabrielsevangelista@gmail.com",
@@ -37,12 +34,36 @@ export const site = {
   since: "2022",
   current: "Tech Lead · Pro Apps",
   areas: ["Front-end", "Back-end", "Infraestrutura"],
+  // Para buscadores e assistentes de IA: título e descrição das páginas, e o que o JSON-LD diz que eu sei fazer.
+  title: "Desenvolvedor full-stack em Betim e BH",
+  description: "Desenvolvedor full-stack e Tech Lead em Betim, na Grande BH. Faço sistemas sob medida, sites, apps, integrações e agentes de IA para empresas de todo o Brasil.",
+  serves: ["Betim", "Belo Horizonte", "Minas Gerais", "Brasil"],
+  skills: ["Desenvolvimento de software", "Sistemas sob medida", "SaaS", "Agentes de IA", "Integrações", "React", "Next.js", "Vue", "React Native", "NestJS", "Laravel", "PostgreSQL"],
+  employer: "Pro Apps",
+  school: "PUC Minas",
   // Um rótulo por ponto da esfera do topo.
   orbit: ["Full-stack", "Betim, MG", "Na área desde 2022", "React, Next.js, Vue", "NestJS, Laravel", "PostgreSQL, Redis"],
-  // Brincadeira escondida: cinco cliques na esfera trocam os rótulos por estes. Só fatos que já estão na página.
-  orbitEgg: ["Música", "Leitura", "Esporte", "Jiu-jítsu", "PUC Minas", "Inglês fluente"],
+  // Piadas que aparecem de vez em quando no rótulo em destaque da esfera (e em todos, depois de cinco cliques).
+  // Memes primeiro; as referências a séries e filmes ficam no fim, que é a parte da lista que menos sai.
+  orbitEgg: [
+    "larper de sênior",
+    "isso muda tudo",
+    "na minha máquina funciona",
+    "deploy na sexta",
+    "é sobre isso",
+    "farmando aura",
+    "POV: funcionou de primeira",
+    "sem tempo, irmão",
+    "confia no processo",
+    "that's what she said",
+    "Dunder Mifflin, filial Betim",
+    "gabagool",
+    "o código deve fluir",
+    "city of stars, e de bugs",
+    "que o deploy esteja com você",
+  ],
   summary:
-    "Sou desenvolvedor full-stack e Tech Lead. Trabalho com produto web, mobile e SaaS desde 2022. Comecei no front-end e hoje pego o projeto inteiro, da modelagem até a infraestrutura.",
+    "Sou desenvolvedor full-stack e Tech Lead, de Betim, na Grande BH. Trabalho com produto web, mobile e SaaS desde 2022. Comecei no front-end e hoje pego o projeto inteiro, da modelagem até a infraestrutura.",
   // O que aparece digitado acima do nome, um de cada vez.
   roles: ["Desenvolvedor full-stack", "Agentes de IA", "Sistemas sob medida", "Apps e integrações"],
   about: [
@@ -270,55 +291,32 @@ export const projects: Project[] = [
 
 export const agents = {
   title: "Agentes de IA em produção",
-  intro: "O agente atende no WhatsApp, entende o que a pessoa quer, consulta o sistema e resolve ali na conversa. Quando não dá pra resolver, chama alguém da equipe. Tenho agentes assim rodando em produção em mais de um produto.",
-  // O que o agente faz, na ordem de uma conversa. Cada passo traz um trecho de conversa de exemplo, com dados
-  // fictícios, e a ferramenta que o agente chamou; o último, que é sobre o painel, traz a tela.
+  intro: "Desenvolvo agentes de IA de ponta a ponta: harness, tool calling, RAG, guardrails e evals. Tenho agentes rodando em produção em mais de um produto, atendendo, qualificando e cobrando pelo WhatsApp.",
+  // O que eu construo em um agente, e não o que o produto do cliente faz.
   steps: [
     {
-      title: "Atende na hora e já qualifica",
-      text: "O contato chega e o agente já responde. Tira dúvida com a base de conhecimento da empresa, mostra os modelos e vai anotando no CRM o que a pessoa procura.",
-      chat: [
-        { from: "cliente", text: "Oi, boa tarde! Vi o anúncio da moto elétrica, queria saber como funciona." },
-        { from: "ia", text: "Boa tarde! Funciona assim: você escolhe o modelo, faz o pré-cadastro e a equipe combina a retirada. Não tem consulta ao SPC nem comprovação de renda. Quer ver os modelos?" },
-        { from: "cliente", text: "Quero. Eu faço entrega por aplicativo em Osasco." },
-        { from: "acao", tool: "send_catalog", text: "enviou o catálogo" },
-        { from: "ia", text: "Pra entrega, a que mais faz sentido é a Volt Cargo 3000: 90 km de autonomia, bateria removível e baú de 80 L." },
-        { from: "acao", tool: "update_lead", text: "anotou no CRM: Osasco, entregas por aplicativo, Volt Cargo 3000" },
-      ],
+      title: "Harness próprio",
+      text: "Escrevo o laço do agente à mão: chamada ao modelo, execução das ferramentas, limite de respostas e de tempo por turno.",
     },
     {
-      title: "Cobra sem precisar de atendente",
-      text: "O cliente pede o Pix da parcela. O agente consulta o financeiro, acha o que está em aberto e manda o link de pagamento na própria conversa.",
-      chat: [
-        { from: "cliente", text: "Bom dia, preciso do Pix da parcela desse mês." },
-        { from: "acao", tool: "list_open_installments", text: "consultou as parcelas em aberto" },
-        { from: "ia", text: "Achei uma parcela em aberto: Parcela 7, R$ 459,90, vence em 10/01/2027. Quer que eu mande o link de pagamento?" },
-        { from: "cliente", text: "Quero sim." },
-        { from: "acao", tool: "send_payment_link", text: "enviou o link e o Pix copia e cola" },
-        { from: "ia", text: "Pronto, mandei o link da Parcela 7. O Pix copia e cola está logo abaixo." },
-      ],
+      title: "Tool calling",
+      text: "O modelo só age por ferramentas com entrada validada. Hoje são seis, como consultar parcelas, mandar link de pagamento e anotar no CRM.",
     },
     {
-      title: "Sabe a hora de parar",
-      text: "Se o caso pede negociação, o agente não promete nada. Chama uma pessoa e deixa o resumo da conversa fixado, pra quem assumir não ter que perguntar tudo de novo.",
-      chat: [
-        { from: "cliente", text: "Preenchi o cadastro. Consigo retirar ainda essa semana? E dá pra melhorar a entrada?" },
-        { from: "acao", tool: "handoff", text: "passou a conversa para uma vendedora" },
-        { from: "ia", text: "Vou chamar uma pessoa da equipe pra continuar com você. É só aguardar por aqui." },
-        { from: "nota", text: "Resumo da IA: Rodrigo, de Osasco, faz entregas por aplicativo. Interesse na Volt Cargo 3000. Já enviou o pré-cadastro. Quer retirar esta semana e pediu condição melhor na entrada; nada foi prometido." },
-      ],
+      title: "RAG e contexto",
+      text: "O agente responde em cima da base de conhecimento da empresa e guarda o contexto da conversa entre uma mensagem e outra.",
     },
     {
-      title: "A empresa ajusta sem chamar programador",
-      text: "Instruções, tom de voz e base de conhecimento a própria empresa edita no painel. Já as regras de segurança ficam fixas no código e não mudam por lá.",
-      shot: { src: tela("ia-base"), caption: "Base de conhecimento do assistente" },
+      title: "Guardrails e handoff",
+      text: "Regras de segurança fixas no código. Se o caso pede negociação, o agente não promete nada e passa pra uma pessoa, com o resumo da conversa.",
     },
-  ] satisfies AgentStep[],
+    {
+      title: "Evals e observabilidade",
+      text: "129 casos de teste só do agente. Cada execução registra tokens, latência e as ferramentas chamadas.",
+    },
+  ],
   how: [
-    "O laço do agente é escrito à mão, com limite de respostas e de tempo por turno",
-    "Seis ferramentas, todas com entrada validada",
-    "129 casos de teste só do agente",
-    "Cada execução registra tokens, latência e as ferramentas chamadas",
-    "Roda com Anthropic ou com API compatível com OpenAI, e dá pra trocar sem mexer no agente",
+    "Anthropic ou API compatível com OpenAI, e troco de um pro outro sem mexer no agente",
+    "Prompt, tom de voz e base de conhecimento a empresa edita no painel, sem programador",
   ],
 };
