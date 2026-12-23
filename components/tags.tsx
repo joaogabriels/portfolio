@@ -1,11 +1,9 @@
-import { Badge } from "@/components/ui/badge";
-
 export function Tags({ tags }: Readonly<{ tags: string[] }>) {
   return (
-    <ul className="flex flex-wrap content-start gap-2">
+    <ul className="flex flex-wrap gap-x-1 text-base text-soft">
       {tags.map((tag) => (
-        <li key={tag} className="flex">
-          <Badge>{tag}</Badge>
+        <li key={tag} className="not-last:after:content-[',']">
+          {tag}
         </li>
       ))}
     </ul>

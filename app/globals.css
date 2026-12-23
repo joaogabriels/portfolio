@@ -17,73 +17,266 @@
   --color-soft: #345c79;
   --color-sky: #0e96f9;
   --color-deep: #0069b4;
+  --color-mist: #ddf0fd;
+
+  /* Escala: display (h1), title (h2) e, abaixo, 2xl, xl, lg, base e sm do Tailwind. */
+  --text-display: clamp(40px, 4.5vw, 68px);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.035em;
+  --text-title: clamp(32px, 3.4vw, 48px);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.03em;
+
+  /* Curva única do site; é também a das classes transition-*. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-timing-function: var(--ease-out);
+  --default-transition-duration: 200ms;
+  /* Durações: 200 ms (estado), 600 ms (entrada) e 900 ms (títulos e projeto). As mesmas de lib/motion.ts. */
+  --duration-base: 600ms;
 
   --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @layer base {
+  html {
+    scrollbar-color: rgb(5 38 61 / 0.28) transparent;
+    scrollbar-width: thin;
+  }
+
+  ::selection {
+    background: var(--color-mist);
+    color: var(--color-ink);
+  }
+
   body {
     background: var(--color-ground);
     color: var(--color-ink);
     line-height: normal;
+    /* Abrir um projeto muda a altura da lista; sem isto o navegador corrige a rolagem no meio do movimento. */
+    overflow-anchor: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   a:focus-visible,
   button:focus-visible,
-  summary:focus-visible {
+  summary:focus-visible,
+  [tabindex]:focus-visible {
     outline: 2px solid var(--color-deep);
     outline-offset: 3px;
+    transition: outline-color var(--default-transition-duration) var(--ease-out);
+  }
+
+  /* Em voo, e quando o foco foi levado a outro lugar por um clique de mouse ou toque (components/project-list.tsx). */
+  [data-flying] :focus-visible,
+  [data-pointer]:focus-visible {
+    outline-color: transparent;
   }
 }
 
-@utility page-glow {
-  background-image: radial-gradient(
-    ellipse 1700px 1300px at 50% 0%,
-    rgb(14 150 249 / 0.34) 0%,
-    rgb(14 150 249 / 0.332) 10%,
-    rgb(14 150 249 / 0.308) 20%,
-    rgb(14 150 249 / 0.27) 30%,
-    rgb(14 150 249 / 0.223) 40%,
-    rgb(14 150 249 / 0.17) 50%,
-    rgb(14 150 249 / 0.117) 60%,
-    rgb(14 150 249 / 0.07) 70%,
-    rgb(14 150 249 / 0.032) 80%,
-    rgb(14 150 249 / 0.008) 90%,
-    rgb(14 150 249 / 0) 100%
-  );
+/* Atmosfera: luz azul sobre o papel, com grão fino e parado. Uma poça atrás da esfera do topo e outra, mais fraca,
+   atrás do monumento; no meio o papel fica limpo. Fica sob o conteúdo e rola com a página: sem blur, blend ou camada fixa. */
+:root {
+  /* Queda suave em vez de linear, para a borda da luz não aparecer. */
+  --fade: #000 0%, rgb(0 0 0 / 0.976) 10%, rgb(0 0 0 / 0.906) 20%, rgb(0 0 0 / 0.794) 30%, rgb(0 0 0 / 0.656) 40%,
+    rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.344) 60%, rgb(0 0 0 / 0.206) 70%, rgb(0 0 0 / 0.094) 80%, rgb(0 0 0 / 0.024) 90%,
+    transparent 100%;
 }
 
-@utility mark {
-  margin: 0 -0.06em;
-  padding: 0 0.12em;
-  color: inherit;
-  background: linear-gradient(
-      180deg,
-      transparent 58%,
-      rgb(14 150 249 / 0.32) 58% 90%,
-      transparent 90%
-    )
-    no-repeat;
-  box-decoration-break: clone;
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
 }
 
-/* Entrada das seções (components/scroll-motion.tsx). */
+/* Na home a poça do topo é .hero-light, presa à esfera. */
+.atmosphere:has(~ main [data-hero])::before {
+  content: none;
+}
+
+/* A luz do topo: uma caixa centrada na esfera, onde quer que ela esteja, que some antes das bordas. Em tela larga cabe
+   na primeira tela e fica presa com a esfera. O ::before é a versão parada; o canvas (lib/atmosphere/light.ts) entra
+   por cima em fusão e o ::before sai. */
+.hero-light {
+  --w: 108vw;
+  --h: calc(100vh - 6rem);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .hero-light {
+    --w: 200vw;
+    --h: 820px;
+  }
+}
+
+.hero-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/grain.png) 0 0 / 192px, rgb(14 150 249 / 0.22);
+  mask-image: radial-gradient(closest-side, var(--fade));
+}
+
+.hero-light canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.hero-light::before,
+.hero-light canvas {
+  transition: opacity 900ms linear;
+}
+
+.hero-light canvas[data-live] {
+  opacity: 1;
+}
+
+.hero-light:has(canvas[data-live])::before {
+  opacity: 0;
+}
+
+.atmosphere::before,
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  background: url(/grain.png) 0 0 / 192px, rgb(14 150 249 / var(--wash));
+  mask-image: radial-gradient(var(--pool), var(--fade));
+}
+
+.atmosphere::before {
+  top: 0;
+  height: 140vh;
+  --wash: 0.22;
+  --pool: ellipse 54vw 84vh at 75% 50vh;
+}
+
+.atmosphere::after {
+  bottom: 0;
+  height: 640px;
+  --wash: 0.15;
+  --pool: ellipse 58% 600px at 50% 100%;
+}
+
+@media (max-width: 860px) {
+  .atmosphere::before {
+    /* Nas páginas de projeto, à altura da capa. Na home a luz é .hero-light. */
+    height: 800px;
+    --pool: ellipse 110vw 400px at 50% 400px;
+  }
+
+  .atmosphere::after {
+    height: 460px;
+    --pool: ellipse 120% 440px at 50% 100%;
+  }
+}
+
+/* Sublinhado de 1 px, afastado do texto, que aparece ao passar o mouse. */
+/* O cursor do papel digitado no topo pisca; parado quando o movimento está pausado. */
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+[data-motion="paused"] .caret {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+@utility link-line {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.3em;
+  transition: color var(--default-transition-duration) var(--ease-out), text-decoration-color var(--default-transition-duration) var(--ease-out);
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Listas: a linha sob o cursor fica; nas irmãs o título recua para a cor soft (ainda AA), sem se mover. */
+@media (hover: hover) {
+  .rows > li h3 {
+    transition: color var(--default-transition-duration) var(--ease-out);
+  }
+
+  .rows:has(> li:hover) > li:not(:hover) h3 {
+    color: var(--color-soft);
+  }
+}
+
+/* Entrada dos blocos (components/scroll-motion.tsx); o atraso escalona os que chegam juntos. */
 [data-reveal="hidden"] {
   opacity: 0;
-  transform: translateY(48px);
+  transform: translateY(16px);
 }
 
 [data-reveal="shown"] {
-  transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1), transform 900ms cubic-bezier(0.2, 0, 0, 1);
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
 }
 
-[data-reveal="hidden"] .mark-reveal {
-  background-size: 0% 100%;
+/* Linhas dos títulos (SplitText): a máscara ganha folga para não cortar acentos e descendentes. O corte é por
+   clip-path, que não entra no layout: com margem e padding as linhas mudavam de altura e empurravam a página. */
+.line-mask {
+  overflow: visible !important;
+  clip-path: inset(-0.14em -0.1em);
 }
 
-[data-reveal="shown"] .mark-reveal {
-  transition: background-size 1100ms cubic-bezier(0.2, 0, 0, 1) 400ms;
+/* Carga direta da página de projeto: a imagem não aparece antes do canvas, que entra desenhando-se. */
+@media (prefers-reduced-motion: no-preference) {
+  html.draw [data-draw] img {
+    opacity: 0;
+  }
+}
+
+/* Entre páginas (View Transitions): capa e título viajam com a curva do site. Parado, a troca é seca. */
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+html[data-motion="paused"]::view-transition-group(*),
+html[data-motion="paused"]::view-transition-old(*),
+html[data-motion="paused"]::view-transition-new(*) {
+  animation: none !important;
 }
 
 /* Foco de teclado nunca fica numa área apagada; vence os estilos escritos pela rolagem. */
@@ -95,31 +288,6 @@
 
 [data-hero-text]:focus-within {
   pointer-events: auto !important;
-}
-
-/* background-size, e não transform: o nome quebra em duas linhas e um pseudo-elemento não se repete em cada uma. */
-@media (prefers-reduced-motion: no-preference) {
-  .mark-sweep {
-    animation: mark-sweep 1100ms cubic-bezier(0.2, 0, 0, 1) both;
-  }
-
-  /* Começa junto com o fim da abertura; se ela sair antes, o nome trocado reinicia a varredura na hora. */
-  html.intro .mark-sweep {
-    animation-name: mark-sweep-intro;
-    animation-delay: 2.6s;
-  }
-}
-
-@keyframes mark-sweep {
-  from {
-    background-size: 0% 100%;
-  }
-}
-
-@keyframes mark-sweep-intro {
-  from {
-    background-size: 0% 100%;
-  }
 }
 
 /* Cobertura da abertura. A animação a retira aos 3,5 s mesmo sem os bundles. */

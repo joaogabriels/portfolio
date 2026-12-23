@@ -3,32 +3,22 @@ import { services } from "@/content/site";
 
 export function Services() {
   return (
-    <section id="servicos" className="relative z-[1] mx-auto max-w-[1200px] px-10 pt-[200px] max-sm:px-5 max-sm:pt-32">
-      <div data-reveal className="flex flex-col gap-14">
-        <div className="flex flex-col gap-6">
-          <p className="text-[13px] font-bold tracking-[0.12em] text-deep">02 — SERVIÇOS</p>
-          <h2 className="text-[clamp(48px,6vw,88px)] leading-[1.02] font-medium tracking-[-0.045em] max-sm:text-[40px]">
-            O que eu faço
-          </h2>
-        </div>
-        <div className="divide-y divide-ink/14 border-y border-ink/14">
-          {services.map((service, index) => (
-            <details key={service.title} name="servicos" open={index === 0} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-8 max-sm:py-6 [&::-webkit-details-marker]:hidden">
-                <h3 className="text-[clamp(24px,3vw,36px)] leading-[1.15] font-medium tracking-[-0.03em]">{service.title}</h3>
-                {/* + quando fechado, − quando aberto */}
-                <span
-                  aria-hidden="true"
-                  className="relative size-4 shrink-0 before:absolute before:inset-x-0 before:top-[7px] before:h-0.5 before:bg-ink after:absolute after:inset-y-0 after:left-[7px] after:w-0.5 after:bg-ink group-open:after:hidden"
-                />
-              </summary>
-              <div className="grid gap-x-12 gap-y-6 pb-10 lg:grid-cols-[1fr_2fr]">
-                <p className="max-w-[560px] text-[17px] leading-7 text-pretty text-soft">{service.text}</p>
+    <section id="servicos" className="relative z-[1] mx-auto max-w-[1200px] px-10 pt-40 max-sm:px-5 max-sm:pt-24">
+      {/* O título fica preso à esquerda; cada serviço é uma afirmação grande, com mais ar que a trajetória. */}
+      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_2fr]">
+        <h2 className="text-title font-medium lg:sticky lg:top-24 lg:self-start">O que eu faço</h2>
+        {/* A lista termina no texto do último serviço, sem fio nem respiro depois: o título solta junto com ele. */}
+        <ul className="rows divide-y divide-ink/14 border-t border-ink/14">
+          {services.map((service) => (
+            <li key={service.title} className="py-12 last:pb-0 max-sm:py-8">
+              <div data-reveal className="flex flex-col gap-4">
+                <h3 className="text-display font-medium">{service.title}</h3>
+                <p className="max-w-[560px] text-lg leading-7 text-soft">{service.text}</p>
                 <Tags tags={service.tags} />
               </div>
-            </details>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

@@ -22,9 +22,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-// Antes da pintura: liga o layout preso à rolagem e decide se há abertura; qualquer entrada a encerra, mesmo antes da hidratação.
+// Antes da pintura: liga o layout preso à rolagem, marca a carga direta de um projeto (a capa entra desenhando-se) e decide se há abertura; qualquer entrada a encerra, mesmo antes da hidratação.
 const headScript = `try {
   document.documentElement.classList.add("motion");
+  if (location.pathname.startsWith("/projetos/")) document.documentElement.classList.add("draw");
   if (location.pathname === "/" && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let seen;
     try {

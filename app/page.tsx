@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 import { PageShell } from "@/components/page-shell";
 import { ScrollMotion } from "@/components/scroll-motion";
+import { Agents } from "@/components/sections/agents";
 import { Career } from "@/components/sections/career";
 import { Contact } from "@/components/sections/contact";
-import { Experiences } from "@/components/sections/experiences";
 import { Hero } from "@/components/sections/hero";
 import { Proof } from "@/components/sections/proof";
 import { Recommendations } from "@/components/sections/recommendations";
@@ -18,9 +18,9 @@ export default function Home() {
     <PageShell>
       <Hero />
       <Career />
-      <Experiences />
       <Services />
       <Proof />
+      <Agents />
       <Recommendations />
       <Contact />
       <ScrollMotion />
