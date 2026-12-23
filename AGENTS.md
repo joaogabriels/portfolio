@@ -28,8 +28,8 @@ Portfólio estático de João Evangelista em Next.js (App Router), React e Tailw
 
 ## Regras
 
-- O repositório é público: sem nome de cliente, telefone, métrica, depoimento inventado ou dado interno.
-- A aparência aprovada é a de `docs/design/reference/index.html`. Não mudar composição, cores, fonte ou tempos sem pedido.
+- O repositório é público. Nome de cliente e de produto pode aparecer. Métrica só medida no repositório ou nos registros do projeto, nunca estimada ou inventada. Prints só com dados fictícios. Sem telefone, segredo, depoimento inventado ou dado financeiro de cliente.
+- A aparência aprovada está em `docs/design.md`, que prevalece sobre `docs/design/reference/index.html`. Não mudar composição, cores, fonte ou tempos sem pedido.
 - Menor mudança completa. Sem dependência ou abstração não pedida.
 - Todo o texto precisa estar no HTML sem JavaScript.
 - Commits convencionais, sem linha de coautoria. Push, merge e deploy só com autorização.
