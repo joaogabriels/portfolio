@@ -64,9 +64,11 @@ test("ir da home a um projeto e voltar não repete a abertura", async ({ page })
   await page.keyboard.press("Shift");
   await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true));
 
-  await page.locator(`a[href='/projetos/${projects[0].slug}']`).click();
-  await expect(page.locator("h1")).toHaveText(`${projects[0].title}.`);
-  await page.getByRole("banner").getByRole("link", { name: site.name }).click();
+  // Com JavaScript o cartão abre os detalhes na home; a página do projeto continua existindo para quem chega pelo link.
+  await page.goto(`/projetos/${projects[0].slug}`);
+  await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true));
+  await expect(page.locator("h1")).toHaveText(projects[0].title);
+  await page.getByRole("banner").getByRole("link", { name: "Início" }).click();
   await expect(page.locator("h1")).toContainText(site.name);
   await expect(page.locator("[data-hero]")).toBeAttached();
 
@@ -166,11 +168,10 @@ test("a esfera só é desenhada depois que a abertura sai", async ({ page }) => 
   release();
   const drawn = (piece: string) =>
     page
-      .locator(`[data-ascii='${piece}'] canvas`)
+      .locator(`[data-ascii='${piece}'] > canvas`)
       .evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.some(Boolean));
-  // Canvas redimensionado (o padrão é 300 px) mostra que os desenhos carregaram; o monumento, fora da tela, pode estar apagado pela rolagem.
-  const width = () => page.locator("[data-ascii='monument'] canvas").evaluate((c: HTMLCanvasElement) => c.width);
-  await expect.poll(width, { timeout: 15_000 }).not.toBe(300);
+  // A rolagem pronta mostra que os scripts carregaram sob a abertura; em tela estreita ela não liga e basta a rede ociosa.
+  if (page.viewportSize()!.width > 860) await expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 15_000 });
   await page.waitForLoadState("networkidle");
   await expect(page.locator("html")).toHaveClass(intro);
   expect(await drawn("sphere")).toBe(false);
@@ -211,8 +212,13 @@ for (const [name, script] of Object.entries(workers)) {
     await expect(page.locator("html")).not.toHaveClass(intro, { timeout: 10_000 });
     await expect(cover(page)).toBeHidden();
     expect(await page.evaluate(() => (window as unknown as { rained?: boolean }).rained)).toBe(true);
-    await page.getByRole("link", { name: "Ver projetos" }).click();
-    await expect(page).toHaveURL(/#projetos$/);
+    // Antes de a página ficar pronta o roteador ainda repõe a URL inicial e apagaria a âncora.
+    if (page.viewportSize()!.width > 860) await expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 15_000 });
+    // As linhas do título ainda sobem logo depois da abertura e podem passar por cima do botão: o clique é repetido.
+    await expect(async () => {
+      await page.getByRole("link", { name: "Ver projetos" }).click();
+      await expect(page).toHaveURL(/#projetos$/, { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
     expect(errors).toEqual([]);
   });
 }

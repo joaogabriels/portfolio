@@ -8,7 +8,7 @@ test("conteúdo da home presente sem JavaScript", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("h1")).toHaveText("Olá, eu sou João Evangelista.");
+  await expect(page.locator("h1")).toHaveText(site.name);
 
   for (const { title } of [...experiences, ...services, ...projects]) {
     await expect(page.getByRole("heading", { level: 3, name: title, exact: true })).toBeVisible();
@@ -47,25 +47,22 @@ test("sem rolagem horizontal nem texto cortado", async ({ page }) => {
   }
 });
 
-test("trajetória é uma lista ordenada e o primeiro serviço vem aberto", async ({ page }) => {
+test("trajetória é uma lista ordenada e os quatro serviços ficam à vista", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("region", { name: "Experiências" }).locator("ol > li")).toHaveCount(experiences.length);
+  for (const { text } of [...experiences, ...services]) await expect(page.getByText(text)).toBeVisible();
+});
 
-  const rows = page.locator("#servicos details");
-  const open = () => rows.evaluateAll((all) => all.map((row) => (row as HTMLDetailsElement).open));
-  expect(await open()).toEqual([true, false, false, false]);
-  for (const { text } of services) await expect(page.locator("#servicos").getByText(text)).toBeAttached();
-
-  // Teclado: abrir o segundo fecha o primeiro (details name), com foco visível.
-  await rows.first().locator("summary").focus();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Enter");
-  expect(await open()).toEqual([false, true, false, false]);
-  await expect(rows.nth(1).locator("summary")).toHaveCSS("outline-style", "solid");
-  for (const summary of await rows.locator("summary").all()) {
-    expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+test("controles têm ao menos 44 px de altura e foco visível", async ({ page }) => {
+  await page.goto("/");
+  const controls = page.locator("[data-slot='button']:visible, #projetos a:visible"); // os detalhes dos projetos nascem fechados
+  for (const control of await controls.all()) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Início" })).toHaveCSS("outline-style", "solid");
 });
 
 test("atalho para o conteúdo aparece no foco", async ({ page }) => {
@@ -77,12 +74,45 @@ test("atalho para o conteúdo aparece no foco", async ({ page }) => {
   await expect(skip).toBeInViewport();
 });
 
+test("a luz do topo existe em CSS, sem JavaScript, e fica fora da árvore de acessibilidade", async ({ page }) => {
+  await page.goto("/");
+  const light = page.locator(".hero-light");
+  await expect(light).toHaveAttribute("aria-hidden", "true");
+  expect(await light.evaluate((el) => getComputedStyle(el, "::before").backgroundImage)).toContain("grain.png");
+});
+
 test.describe("desenhos ASCII", () => {
   test.use({ javaScriptEnabled: true });
 
+  test("a abertura e a entrada do título não deslocam a página", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { shift: number };
+      w.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) w.shift += (entry as unknown as { value: number }).value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-scroll", "ready");
+    await expect(page.locator("html")).not.toHaveClass(/intro/, { timeout: 10_000 });
+    await page.waitForTimeout(1500);
+    // Só a troca de fonte pode mexer no texto; a troca das linhas do título por máscaras, não.
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.005);
+  });
+
+  test("com movimento reduzido a luz do topo fica na versão em CSS", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForTimeout(2500);
+    await expect(page.locator(".hero-light canvas")).not.toHaveAttribute("data-live");
+    await expect(page.locator(".hero-light canvas")).toHaveCSS("opacity", "0");
+    await context.close();
+  });
+
   test("esfera pausada fica parada", async ({ page }) => {
     await page.goto("/");
-    const canvas = page.locator("[data-ascii='sphere'] canvas");
+    const canvas = page.locator("[data-ascii='sphere'] > canvas");
     await canvas.scrollIntoViewIfNeeded();
     const pixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
 
@@ -93,21 +123,66 @@ test.describe("desenhos ASCII", () => {
     const first = await pixels();
     await expect.poll(pixels).not.toBe(first);
 
-    await page.getByRole("button", { name: "Pausar animações" }).first().click();
+    await page.getByRole("button", { name: "Pausar animações" }).evaluate((b: HTMLButtonElement) => b.click()); // no rodapé: sem rolar até lá
     await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
-    await expect(page.getByRole("button", { name: "Retomar animações" })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Retomar animações" })).toHaveCount(1);
 
-    const paused = await pixels();
+    // Um quadro já pedido ao worker ainda pode chegar depois da pausa; em movimento, 500 ms nunca dariam a mesma imagem.
+    await expect(async () => {
+      const paused = await pixels();
+      await page.waitForTimeout(500);
+      expect((await pixels()) === paused).toBe(true);
+    }).toPass({ timeout: 10_000 });
+  });
+
+  test("o cursor afasta os caracteres, menos com as animações pausadas", async ({ page }) => {
+    await page.goto(`/projetos/${projects[1].slug}`);
+    const canvas = page.locator("article canvas");
+    await expect(canvas).toHaveAttribute("data-drawn", "", { timeout: 15_000 });
+    await canvas.scrollIntoViewIfNeeded();
+    const box = (await canvas.boundingBox())!;
+    const at = { x: box.width * 0.45, y: box.height * 0.62 }; // lateral do carro
+    // Tinta em volta do ponto: some quando os caracteres se afastam.
+    const ink = () =>
+      canvas.evaluate((c: HTMLCanvasElement, { x, y }) => {
+        const k = c.width / c.clientWidth;
+        const { data } = c.getContext("2d")!.getImageData((x - 8) * k, (y - 8) * k, 16 * k, 16 * k);
+        return data.reduce((sum, v, i) => (i % 4 === 3 ? sum + v : sum), 0);
+      }, at);
+    // A capa entra desenhando-se: espera a entrada terminar.
+    await expect.poll(ink).toBeGreaterThan(0);
+    await page.waitForTimeout(1200);
+    const before = await ink();
+    await page.mouse.move(box.x + at.x, box.y + at.y);
+    await expect.poll(ink).toBeLessThan(before * 0.5);
+    await page.mouse.move(box.x - 20, box.y);
+    await expect.poll(ink).toBeGreaterThan(before * 0.6);
+
+    await page.getByRole("button", { name: "Pausar animações" }).last().evaluate((b: HTMLButtonElement) => b.click());
     await page.waitForTimeout(500);
-    expect((await pixels()) === paused).toBe(true);
+    await page.mouse.move(box.x + at.x, box.y + at.y);
+    await page.waitForTimeout(500);
+    expect(await ink()).toBeGreaterThan(before * 0.6);
+  });
+
+  test("com movimento reduzido a capa é a imagem", async ({ browser }) => {
+    for (const reducedMotion of ["reduce", "no-preference"] as const) {
+      const context = await browser.newContext({ reducedMotion });
+      const page = await context.newPage();
+      await page.goto(`/projetos/${projects[0].slug}`, { waitUntil: "networkidle" });
+      const image = page.getByRole("img", { name: projects[0].coverAlt });
+      await expect(image).toHaveCSS("opacity", reducedMotion === "reduce" ? "1" : "0");
+      await expect(page.locator("article canvas")).toBeVisible({ visible: reducedMotion !== "reduce" });
+      await context.close();
+    }
   });
 
   test("canvas acompanha a largura do espaço", async ({ page }) => {
-    const canvas = page.locator("[data-ascii='sphere'] canvas");
+    const canvas = page.locator("[data-ascii='sphere'] > canvas");
     const sizes = () =>
       canvas.evaluate((c: HTMLCanvasElement) => ({
         css: c.clientWidth - c.parentElement!.clientWidth,
-        bitmap: c.width - Math.round(c.clientWidth * Math.min(2, devicePixelRatio)),
+        bitmap: c.width - Math.round(c.clientWidth * (c.clientWidth < 500 ? 2 : Math.min(2, devicePixelRatio))),
       }));
 
     await page.setViewportSize({ width: 1440, height: 900 });

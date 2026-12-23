@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const ready = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-scroll", "ready", { timeout: 15_000 });
-const sphere = (page: Page) => page.locator("[data-hero] canvas");
+const sphere = (page: Page) => page.locator("[data-hero] [data-ascii] > canvas");
 
 async function open(page: Page, path = "/") {
   await page.goto(path);
@@ -72,8 +72,8 @@ test("o topo já nasce com o tamanho final da esfera", async ({ page }) => {
   await page.goto("/");
   const height = () => sphere(page).evaluate((c) => c.clientHeight);
   const first = await height();
-  expect(first).toBeGreaterThan(200);
-  expect(first).toBeLessThan(500);
+  // Uma tela menos o cabeçalho de 96 px.
+  expect(first).toBe(900 - 96);
 
   await page.unrouteAll();
   await open(page);
@@ -84,30 +84,12 @@ test("a quinta experiência entra ao chegar nela, sem trecho preso", async ({ pa
   await open(page);
   const last = rows(page).nth(4);
   const body = last.locator("[data-reveal]");
-  const numeral = last.locator("canvas");
   await expect(body).toHaveCSS("opacity", "0");
 
   await last.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
   await expect(body).toHaveCSS("opacity", "1");
-  await expect.poll(() => drawn(numeral)).toBe(true);
   for (const item of await rows(page).all()) await expect(item).toHaveCSS("position", "static");
   expect((await last.boundingBox())!.height).toBeLessThan(900);
-});
-
-test("o numeral desenha com a rolagem", async ({ page }) => {
-  await open(page);
-  const numeral = rows(page).first().locator("canvas");
-  // A linha mal entrou na tela: desenho ainda no começo.
-  const scrollTop = (from: number) =>
-    numeral.evaluate((el, k) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * k, behavior: "instant" }), from);
-  const ink = () =>
-    numeral.evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.filter(Boolean).length);
-  await page.evaluate(() => document.fonts.ready);
-  await scrollTop(0.95);
-  await page.waitForTimeout(500);
-  const before = await ink();
-  await scrollTop(0.3);
-  await expect.poll(ink).toBeGreaterThan(before * 2);
 });
 
 test("o que já está na tela quando o GSAP chega não é escondido", async ({ page }) => {
@@ -171,7 +153,7 @@ for (const id of ["trajetoria", "projetos", "contato"]) {
   test(`/#${id} chega no lugar certo`, async ({ page }) => {
     await open(page, `/#${id}`);
     await expect.poll(() => page.locator(`#${id}`).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))).toBeLessThan(2);
-    await expect(page.locator(`#${id} [data-reveal]`)).toHaveCSS("opacity", "1");
+    await expect(page.locator(`#${id} [data-reveal]`).first()).toHaveCSS("opacity", "1");
   });
 }
 
@@ -198,17 +180,18 @@ test("foco em área apagada a traz de volta", async ({ page }) => {
   await expect(contact).toHaveCSS("opacity", "1");
 });
 
-test("o marca-texto do nome varre logo quando não há abertura", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("h1 mark")).toHaveCSS("animation-delay", "0s");
-  await expect(page.locator("h1 mark")).toHaveCSS("animation-duration", "1.1s");
-});
-
 test("de 1440 para 390 px nada da trajetória fica escondido", async ({ page }) => {
   await open(page);
   await rows(page).nth(1).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await page.setViewportSize({ width: 390, height: 844 });
-  await expectStatic(page);
+  await expect(rows(page)).toHaveCount(experiences.length);
+  // As entradas valem também em tela estreita: nada pode ficar preso escondido depois de chegar à tela.
+  for (const item of await page.locator("[data-reveal]").all()) {
+    await item.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    await expect(item).toHaveCSS("opacity", "1");
+    await expect(item).toHaveCSS("transform", "none");
+  }
+  for (const item of await rows(page).all()) await expect(item).toHaveCSS("position", "static");
 });
 
 test.describe("movimento reduzido", () => {
@@ -217,7 +200,6 @@ test.describe("movimento reduzido", () => {
   test("tudo visível sem rolar", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     await expectStatic(page);
-    await expect(page.locator("h1 mark")).toHaveCSS("animation-name", "none");
   });
 });
 
