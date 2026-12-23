@@ -18,7 +18,7 @@ const name = "text-sm leading-5 text-soft";
 const field = "h-14 w-full bg-transparent text-base text-ink outline-none placeholder:text-soft";
 const note = "py-6 text-center text-base leading-6 text-soft";
 const pick = (on: boolean) =>
-  cn("rounded-full text-base tabular-nums transition-colors motion-reduce:transition-none", on ? "bg-ink text-ground" : "hover:bg-mist active:bg-mist");
+  cn("rounded-full border text-base tabular-nums transition-colors motion-reduce:transition-none", on ? "border-ink bg-ink text-ground" : "border-ink/14 hover:border-ink/25 hover:bg-mist active:bg-mist");
 
 // O visitante sugere um horário livre da agenda (app/api/agenda/route.ts). Sem agenda no ar, fica o e-mail logo abaixo.
 export function Booking() {
@@ -77,7 +77,7 @@ export function Booking() {
             <div role="group" aria-labelledby="booking-day" className={row}>
               <span id="booking-day" className={cn(name, "sm:pt-3")}>Dia</span>
               {/* Cinco por linha: cada linha é uma semana de dias úteis. */}
-              <div className="grid grid-cols-5 gap-y-1">
+              <div className="grid grid-cols-5 gap-2 max-sm:gap-1">
                 {days.map((key) => {
                   const [week, date] = dayName.format(new Date(list.find((s) => dayKey.format(new Date(s)) === key)!)).replace(".,", "").split(" ");
                   return (
@@ -93,7 +93,7 @@ export function Booking() {
               <span id="booking-time" className={cn(name, "sm:pt-3")}>
                 Horário <span className="sm:block">de Brasília</span>
               </span>
-              <div className="grid grid-cols-4 gap-1">
+              <div className="grid grid-cols-4 gap-2">
                 {list.filter((s) => dayKey.format(new Date(s)) === day).map((s) => (
                   <button key={s} type="button" aria-pressed={s === slot} onClick={() => setSlot(s)} className={cn(pick(s === slot), "h-11")}>
                     {hour.format(new Date(s))}

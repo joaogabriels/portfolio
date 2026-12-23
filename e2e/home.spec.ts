@@ -39,7 +39,7 @@ test("sem rolagem horizontal nem texto cortado", async ({ page }) => {
     const overflow = await page.evaluate(() => {
       const max = document.documentElement.clientWidth;
       const clipped = [...document.querySelectorAll("h1, h2, h3, p, a, mark, li, span")]
-        .filter((el) => el.getBoundingClientRect().right > max + 0.5)
+        .filter((el) => !el.closest(".swipe") && el.getBoundingClientRect().right > max + 0.5) // a fila do celular passa da borda de propósito
         .map((el) => el.textContent);
       return { scroll: document.documentElement.scrollWidth - max, clipped };
     });

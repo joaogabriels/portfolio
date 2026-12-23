@@ -66,6 +66,8 @@ export function ProjectList() {
     () => true,
     () => false,
   );
+  // No toque o cartão é só o link para a página do projeto: abrir no lugar move a lista sob o dedo.
+  const inPlace = useSyncExternalStore(subscribe, () => !matchMedia("(pointer: coarse)").matches, () => false);
   const list = useRef<HTMLUListElement>(null);
   const flight = useRef<Flight | null>(null);
   const last = useRef<string | null>(null);
@@ -339,10 +341,11 @@ export function ProjectList() {
               <Link
                 href={`/projetos/${project.slug}`}
                 // Sem JavaScript é um link para a página; com ele, abre e fecha os detalhes aqui mesmo.
-                aria-expanded={hydrated ? expanded : undefined}
-                aria-controls={hydrated ? id : undefined}
+                aria-expanded={inPlace ? expanded : undefined}
+                aria-controls={inPlace ? id : undefined}
                 onClick={(event) => {
                   if (
+                    !inPlace ||
                     event.metaKey ||
                     event.ctrlKey ||
                     event.shiftKey ||

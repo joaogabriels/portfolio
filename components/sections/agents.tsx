@@ -1,4 +1,5 @@
 import { AsciiCanvas } from "@/components/ascii/ascii-canvas";
+import { SwipeHint } from "@/components/swipe-hint";
 import { agents } from "@/content/site";
 
 export function Agents() {
@@ -10,7 +11,7 @@ export function Agents() {
           <h2 className="text-title font-medium">{agents.title}</h2>
           <p className="text-lg leading-7 text-soft">{agents.intro}</p>
           <div className="flex flex-col gap-3">
-            <h3 className="text-sm text-soft">Como é feito</h3>
+            <h3 className="text-sm text-soft">Também</h3>
             <ul className="rows divide-y divide-ink/14 border-y border-ink/14 text-base leading-6">
               {agents.how.map((item) => (
                 <li key={item} className="py-3">
@@ -20,11 +21,14 @@ export function Agents() {
             </ul>
           </div>
         </div>
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-10 max-sm:gap-6">
           <div data-ascii="robot" className="h-[360px] max-sm:h-[280px]">
             <AsciiCanvas piece="robot" label="Busto de robô em 3D desenhado em caracteres ASCII, virando a cabeça de um lado para o outro" />
           </div>
-          <ol className="rows divide-y divide-ink/14 border-y border-ink/14">
+          <div className="swipe-track" style={{ "--n": agents.steps.length } as React.CSSProperties}>
+            <div className="swipe-pin">
+          <SwipeHint driven list="passos-agentes" count={agents.steps.length} />
+          <ol id="passos-agentes" className="rows swipe divide-y divide-ink/14 border-y border-ink/14">
             {agents.steps.map((step, index) => (
               <li key={step.title} data-reveal className="grid grid-cols-[3rem_1fr] gap-x-4 py-6">
                 <span aria-hidden="true" className="font-mono text-base leading-8 text-deep tabular-nums">
@@ -37,6 +41,8 @@ export function Agents() {
               </li>
             ))}
           </ol>
+            </div>
+          </div>
         </div>
       </div>
     </section>

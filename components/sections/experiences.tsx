@@ -1,3 +1,4 @@
+import { SwipeHint } from "@/components/swipe-hint";
 import { Tags } from "@/components/tags";
 import { experiences } from "@/content/site";
 
@@ -5,7 +6,8 @@ import { experiences } from "@/content/site";
 export function Experiences() {
   return (
     <section aria-label="Experiências">
-      <ol className="rows divide-y divide-ink/14 border-y border-ink/14">
+      <SwipeHint list="experiencias" count={experiences.length} />
+      <ol id="experiencias" className="rows swipe divide-y divide-ink/14 border-y border-ink/14">
         {experiences.map((experience, index) => {
           const [period, company] = experience.period.split(" · ");
           const current = index === experiences.length - 1;
