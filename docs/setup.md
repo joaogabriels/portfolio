@@ -9,7 +9,9 @@ Adoção enxuta do Vibe Coding Toolkit (revisão `790a895`, 2026-10-18), em 2026
 | `AGENTS.md`, `CLAUDE.md` | instruções dos agentes; `CLAUDE.md` só importa `AGENTS.md` |
 | `PRODUCT.md`, `docs/design.md`, `docs/setup.md`, `README.md` | contexto do projeto |
 | ESLint, `tsc`, `node --test`, Playwright | `npm run check` |
-| shadcn | botão e etiqueta |
+| shadcn | botão |
+| three | luz viva do topo da home, num chunk à parte (568 KB, 141 KB em gzip) carregado com a página ociosa |
+| `spectral.glsl` (spectral.js 3.0.0, MIT) | mistura de pigmento da luz; copiado em `lib/atmosphere/spectral.glsl.ts`, porque o pacote do npm não traz o arquivo |
 | impeccable (4.13.16), perfis do unslop | auditoria pontual, via `npx` e leitura |
 | Context7, RTK, Ponytail, Caveman | configurados na máquina, não no repositório |
 
@@ -40,4 +42,8 @@ Medição de 2026-12-21 (Lighthouse 13.9.1, máquina compartilhada e carregada, 
 | Inicial (`/`) | 86 | 100 | 0 | 0,95 s | 552 ms |
 | Inicial sem abertura (`/#inicio`) | 87 | 100 | 0 | 1,11 s | 447 ms |
 
-A página inicial não atinge a meta de desempenho (90). Restam duas tarefas longas, do documento e do react-dom. A página de projeto não foi medida de novo (antes: desempenho 95, TBT 243 ms). Repetir em máquina ociosa ou no PageSpeed depois da publicação.
+Medição de 2026-12-23, depois da luz em WebGL (mesma máquina, quatro execuções, WebGL na GPU): desempenho de 86 a 92 (mediana 90), acessibilidade 100, CLS 0, LCP 0,9 s no `h1`, TBT de 330 a 560 ms (mediana 380 ms). O chunk do three.js responde por duas tarefas de 130 a 180 ms com a CPU quatro vezes mais lenta. No perfil de desktop: 100, 100, CLS 0, LCP 0,2 s, TBT 0 ms.
+
+Depois de adiar o three.js para depois da abertura e de qualquer toque ou rolagem (mesmo dia, quatro execuções): desempenho de 90 a 95 (mediana 94), TBT de 260 a 420 ms, CLS 0, LCP 0,9 s. As duas tarefas do three.js continuam existindo, mas caem com a página ociosa, fora da janela medida.
+
+Na medição de 2026-12-21 a página inicial não atingia a meta de desempenho (90). Restavam duas tarefas longas, do documento e do react-dom. A página de projeto não foi medida de novo (antes: desempenho 95, TBT 243 ms). Repetir em máquina ociosa ou no PageSpeed depois da publicação.

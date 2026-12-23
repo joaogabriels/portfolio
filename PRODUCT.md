@@ -16,7 +16,7 @@ Apresentar João Evangelista, desenvolvedor full-stack, e levar clientes em pote
 
 ## Fora do escopo
 
-Blog, CMS, formulário com backend, analytics, versão em inglês, modo escuro e Three.js.
+Blog, CMS, formulário com backend, analytics, versão em inglês e modo escuro.
 
 ## Pendências
 
