@@ -29,7 +29,7 @@ export function Agents() {
             <SwipeHint list="passos-agentes" count={agents.steps.length} />
           <ol id="passos-agentes" className="rows swipe divide-y divide-ink/14 border-y border-ink/14">
             {agents.steps.map((step, index) => (
-              <li key={step.title} data-reveal className="grid grid-cols-[3rem_1fr] gap-x-4 py-6">
+              <li key={step.title} data-reveal className="grid grid-cols-[3rem_1fr] gap-x-4 py-6 max-sm:grid-cols-1">
                 <span aria-hidden="true" className="font-mono text-base leading-8 text-deep tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>

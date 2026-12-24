@@ -14,10 +14,19 @@ export function SwipeHint({ list, count }: Readonly<{ list: string; count: numbe
     if (!el) return;
     const update = () => {
       const max = el.scrollWidth - el.clientWidth;
-      setActive(max > 0 ? Math.round((el.scrollLeft / max) * (count - 1)) : 0);
+      const index = max > 0 ? Math.round((el.scrollLeft / max) * (count - 1)) : 0;
+      setActive(index);
+      // A fila tem a altura do item mais alto: sem isto, os itens curtos deixam um vazio embaixo. Fora do celular (max = 0), volta ao natural.
+      const item = el.children[index];
+      el.style.height = max > 0 && item instanceof HTMLElement ? `${item.offsetHeight + el.offsetHeight - el.clientHeight}px` : "";
     };
+    update();
     el.addEventListener("scroll", update, { passive: true });
-    return () => el.removeEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [list, count]);
 
   return (

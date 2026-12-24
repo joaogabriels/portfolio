@@ -235,3 +235,21 @@ test("a esfera do worker é idêntica à desenhada na thread principal", async (
   expect(local.workers).toBe(0);
   expect(remote.pixels === local.pixels).toBe(true);
 });
+
+test("no celular a fila tem a altura do item da vez, sem vazio embaixo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const list = page.locator("#experiencias");
+  // Altura da fila menos a do item indicado: sobram só as bordas.
+  const slack = (index: number) =>
+    list.evaluate((el, i) => el.getBoundingClientRect().height - (el.children[i] as HTMLElement).offsetHeight, index);
+
+  await expect.poll(() => slack(0)).toBeLessThanOrEqual(2);
+  const last = (await list.locator("> li").count()) - 1;
+  await list.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect.poll(() => slack(last)).toBeLessThanOrEqual(2);
+  await expect.poll(() => slack(last)).toBeGreaterThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(() => list.evaluate((el) => el.style.height)).toBe("");
+});

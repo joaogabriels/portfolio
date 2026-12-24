@@ -212,6 +212,10 @@
   .caret {
     animation: none;
   }
+
+  .swipe {
+    transition: none;
+  }
 }
 
 @utility link-line {
@@ -318,6 +322,9 @@ html.intro .intro-cover {
     margin-inline: -1.25rem;
     padding-inline: 1.25rem;
     overflow-x: auto;
+    /* A altura segue o item da vez (components/swipe-hint.tsx); o que sobra dos vizinhos não vira rolagem. */
+    overflow-y: hidden;
+    transition: height 0.2s ease;
     scroll-padding-inline: 1.25rem;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;

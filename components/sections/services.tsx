@@ -11,11 +11,11 @@ export function Services() {
         {/* A lista termina no texto do último serviço, sem fio nem respiro depois: o título solta junto com ele. */}
         <div>
           <SwipeHint list="lista-servicos" count={services.length} />
-        <ul id="lista-servicos" className="rows swipe divide-y divide-ink/14 border-t border-ink/14">
+        <ul id="lista-servicos" className="rows swipe divide-y divide-ink/14 border-t border-ink/14 max-sm:border-b">
           {services.map((service) => (
-            <li key={service.title} className="py-12 last:pb-0 max-sm:py-8">
+            <li key={service.title} className="py-12 last:pb-0 max-sm:py-8 max-sm:last:pb-8">
               <div data-reveal className="flex flex-col gap-4">
-                <h3 className="text-display font-medium">{service.title}</h3>
+                <h3 className="text-display font-medium max-sm:text-2xl">{service.title}</h3>
                 <p className="max-w-[560px] text-lg leading-7 text-soft">{service.text}</p>
                 <Tags tags={service.tags} />
               </div>
